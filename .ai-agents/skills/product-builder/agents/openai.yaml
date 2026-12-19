@@ -1,0 +1,4 @@
+interface:
+  display_name: "Product Builder"
+  short_description: "Plan, build, and test small web apps and internal tools"
+  default_prompt: "Use $product-builder to turn my idea into a small, polished web app and test its core workflow."
