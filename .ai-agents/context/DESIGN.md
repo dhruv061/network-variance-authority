@@ -5,3 +5,5 @@ An operator's register, not a cloud monitoring service. Keep the labels Networks
 Use locally served Inter for UI and IBM Plex Mono for addresses. Use the NVA node seal with the full name in the sidebar and mobile header. Palette: ivory #f8f6f2, dark canvas #151515, ink #26231f, secondary #68625c, orange #e87827, positive #087b56, error #b42336. Keep keyboard focus visible and respect reduced motion.
 
 Use one section summary with a labeled proportional bar, a collapsible left sidebar, and a mobile drawer. Explanations open on click. Keep the sun/moon action and remember theme and sidebar preferences. Cards open a read-only detail dialog; copy and edit stay independent. Provider visibility affects new network choices only. VPN mappings can stand alone. Do not require creation dates.
+
+Show cloud shortcuts with unfiltered record counts for Networks and VPN mappings. Keep them synchronized with the toolbar. Use the provider visibility filter on Cloud providers. The `/` shortcut focuses search outside dialogs and editable fields. Show aligned column headings in list view on wide screens, and keep per-record labels on smaller screens.

@@ -65,7 +65,7 @@ Open [http://127.0.0.1:4317](http://127.0.0.1:4317). Press `Ctrl+C` to stop. If 
 
 ## Networks
 
-The demo workspace has **9 networks across 9 clouds**. Together they contain **2,592 addresses**. Provider policies reserve **27**, leaving **2,565 usable**. Search by name or CIDR, filter by provider, or switch to list view. The totals always cover the entire inventory.
+The demo workspace has **9 networks across 9 clouds**. Together they contain **2,592 addresses**. Provider policies reserve **27**, leaving **2,565 usable**. Press `/` to search by name or CIDR, or choose a cloud in the sidebar to see only its records. Choose it again to clear the filter. The totals always cover the entire inventory.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/networks-dark.png">
@@ -73,6 +73,15 @@ The demo workspace has **9 networks across 9 clouds**. Together they contain **2
 </picture>
 
 <p align="center"><a href="docs/images/networks.png">Full page · Light</a> &nbsp; / &nbsp; <a href="docs/images/networks-dark.png">Full page · Dark</a></p>
+
+<details>
+<summary><strong>Compare subnets in list view</strong></summary>
+
+Use **List view** to compare CIDRs, capacity, and usable ranges side by side. Switch back to **Grid view** for cards. NVA remembers your layout on this browser.
+
+![Network inventory in list view with aligned CIDR, capacity, and range columns](docs/images/networks-list.png)
+
+</details>
 
 ### Catch an overlap before you save
 
@@ -110,7 +119,7 @@ Each WireGuard IP must be unique, and each supplied VM network IP must be unique
 
 ## Cloud providers
 
-Turn a provider **Off** to hide it from **Add network** without changing existing records. Choose **Add cloud** to create a profile with a name, optional logo, and reservation counts. A profile’s policy applies to every subnet that uses it.
+Turn a provider **Off** to hide it from **Add network** without changing existing records. Use **All providers** to filter by **Enabled** or **Off**. Choose **Add cloud** to create a profile with a name, optional logo, and reservation counts. A profile’s policy applies to every subnet that uses it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/providers-dark.png">

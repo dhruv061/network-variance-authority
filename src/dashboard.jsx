@@ -1,7 +1,7 @@
 import React, {useEffect, useId, useRef, useState} from 'react'
 import {Boxes, Cloud, Database, Info, Menu, Moon, Network, PanelLeftClose, PanelLeftOpen, Server, Sun, Waypoints, X} from 'lucide-react'
 import {capacity, number} from './inventory.mjs'
-import {Diagram} from './art.jsx'
+import {Diagram, Logo} from './art.jsx'
 
 export const tabs = {
   networks: ['Networks', Network, 'Network inventory', 'Manage private IPv4 ranges across your clouds.', 'Each network is one private subnet. Enter a CIDR such as 10.20.0.0/24. NVA checks the full range against RFC 1918 and all your saved networks, even those hidden by filters.'],
@@ -67,7 +67,25 @@ function Navigation({group, data, select}) {
   </nav>
 }
 
-export function Sidebar({group,data,switchTab}) {
+function CloudFilters({group,data,selected,onSelect}) {
+  if (group==='clouds') return null
+  const networks = new Map(data.networks.map(network=>[network.id,network.cloud]))
+  const counts = new Map()
+  for (const row of data[group]) {
+    const id = row.cloud || networks.get(row.network)
+    if (id) counts.set(id,(counts.get(id) || 0)+1)
+  }
+  if (!counts.size) return null
+  const clouds = data.clouds.filter(cloud=>counts.has(cloud.id)).sort((left,right)=>left.name.localeCompare(right.name))
+  return <div className="cloud-shortcuts" role="group" aria-label="Cloud shortcuts">
+    <h2>Filter by cloud</h2>
+    {clouds.map(cloud=><button key={cloud.id} aria-label={`Filter by ${cloud.name}`} aria-pressed={selected===cloud.id} onClick={()=>onSelect(selected===cloud.id?'':cloud.id)}>
+      <Logo cloud={cloud}/><span>{cloud.name}</span><small>{counts.get(cloud.id)}</small>
+    </button>)}
+  </div>
+}
+
+export function Sidebar({group,data,switchTab,selectedCloud,filterCloud}) {
   const [collapsed,setCollapsed] = useState(()=>localStorage.getItem('sidebar')==='closed')
   const drawer = useRef(null)
   useEffect(()=>{
@@ -86,16 +104,21 @@ export function Sidebar({group,data,switchTab}) {
     window.scrollTo(0,0)
   }
   const links = <Navigation {...{group,data,select}}/>
+  const shortcuts = <CloudFilters group={group} data={data} selected={selectedCloud} onSelect={cloud=>{
+    filterCloud(cloud)
+    drawer.current.close()
+    window.scrollTo(0,0)
+  }}/>
   const local = <div className="local" title="Local workspace"><Database/><span>Local workspace<small>Stored on this Mac</small></span></div>
   return <>
     <aside className={'sidebar'+(collapsed?' collapsed':'')}>
       <div className="side-head">{!collapsed && <Brand/>}<button className="icon toggle" aria-expanded={!collapsed} aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} onClick={toggle}>{collapsed?<PanelLeftOpen/>:<PanelLeftClose/>}</button></div>
-      {links}{local}
+      {links}{!collapsed && shortcuts}{local}
     </aside>
     <header className="mobile-head"><button className="icon" aria-label="Open sidebar" aria-haspopup="dialog" onClick={()=>drawer.current.showModal()}><Menu/></button><Brand/></header>
     <dialog className="drawer" aria-label="Navigation" ref={drawer} onClick={event=>{if(event.clientX>event.currentTarget.getBoundingClientRect().right) drawer.current.close()}}>
       <div className="side-head"><Brand/><button className="icon" aria-label="Close sidebar" onClick={()=>drawer.current.close()}><X/></button></div>
-      {links}{local}
+      {links}{shortcuts}{local}
     </dialog>
   </>
 }

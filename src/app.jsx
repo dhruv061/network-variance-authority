@@ -1,6 +1,6 @@
 import React, {useState, useRef, useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ArrowDownWideNarrow, ArrowRight, Check, ChevronDown, Cloud, Copy, Download, HardDrive, LayoutGrid, List, Pencil, Plus, Search, Server, ShieldCheck, X} from 'lucide-react'
+import {ArrowDownWideNarrow, ArrowRight, Check, ChevronDown, Cloud, Copy, Download, HardDrive, LayoutGrid, List, ListFilter, Pencil, Plus, Search, Server, ShieldCheck, X} from 'lucide-react'
 import '@fontsource-variable/inter'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import './styles.css'
@@ -9,7 +9,7 @@ import {Editor,titles,ProviderSwitch} from './editor.jsx'
 import {Logo} from './art.jsx'
 import {tabs, Help, Sidebar, Overview, ThemeSwitch} from './dashboard.jsx'
 
-const initialFilters = {query:'',cloud:'',order:'name'}
+const initialFilters = {query:'',cloud:'',visibility:'',order:'name'}
 const examples = [['azure','production-vnet','10.0.0.0/24'],['gcp','staging-vpc','172.16.0.0/20'],['ovh','private-backend','192.168.1.0/26']]
 
 function CopyIP({value,notify}) {
@@ -20,9 +20,26 @@ function CopyIP({value,notify}) {
 
 function Toolbar({filters,setFilters,data,group,list,setList}) {
   const set = (key,value)=>setFilters({...filters,[key]:value})
+  const search = useRef(null)
+  useEffect(()=>{
+    function focusSearch(event) {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.metaKey || event.ctrlKey || event.key!=='/') return
+      if (event.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open], :popover-open')) return
+      event.preventDefault()
+      search.current.select()
+    }
+    document.addEventListener('keydown',focusSearch)
+    return ()=>document.removeEventListener('keydown',focusSearch)
+  },[])
   return <div className="toolbar">
-    <div className="search"><Search/><input type="search" name="search" aria-label="Search inventory" placeholder={group==='networks'?'Search networks or CIDR…':group==='clouds'?'Search providers…':'Search server, VM or IP…'} value={filters.query} onChange={event=>set('query',event.target.value)}/></div>
-    {group!=='clouds' && <div className="select-control"><Cloud/>
+    <div className="search"><Search/><input ref={search} type="search" name="search" aria-label="Search inventory" aria-keyshortcuts="/" placeholder={group==='networks'?'Search networks or CIDR…':group==='clouds'?'Search providers…':'Search server, VM or IP…'} value={filters.query} onChange={event=>set('query',event.target.value)}/>
+      {!filters.query && <kbd aria-hidden="true">/</kbd>}
+    </div>
+    {group==='clouds' ? <div className="select-control"><ListFilter/>
+      <select aria-label="Filter by visibility" value={filters.visibility} onChange={event=>set('visibility',event.target.value)}>
+        <option value="">All providers</option><option value="enabled">Enabled</option><option value="off">Off</option>
+      </select><ChevronDown/>
+    </div> : <div className="select-control"><Cloud/>
       <select aria-label="Filter by cloud" value={filters.cloud} onChange={event=>set('cloud',event.target.value)}>
         <option value="">All clouds</option>
         {group==='mappings' && <option value="unlinked">No network</option>}
@@ -35,7 +52,7 @@ function Toolbar({filters,setFilters,data,group,list,setList}) {
         {group==='networks' && <option value="size">Largest first</option>}
       </select><ChevronDown/>
     </div>
-    <div className="views"><button className="icon" aria-label="Grid view" aria-pressed={!list} onClick={()=>setList(false)}><LayoutGrid/></button><button className="icon" aria-label="List view" aria-pressed={list} onClick={()=>setList(true)}><List/></button></div>
+    <div className="views" role="group" aria-label="Layout"><button className="icon" aria-label="Grid view" title="Grid view" aria-pressed={!list} onClick={()=>setList(false)}><LayoutGrid/></button><button className="icon" aria-label="List view" title="List view" aria-pressed={list} onClick={()=>setList(true)}><List/></button></div>
   </div>
 }
 
@@ -62,8 +79,16 @@ function NetworkDetails({network,provider,close,edit,notify}) {
   </dialog>
 }
 
+const columns = {
+  networks:['Network','Subnet CIDR','IP capacity','Usable range'],
+  mappings:['Destination VM','WireGuard IP','Pritunl server → VM','VM network IP'],
+  clouds:['Cloud provider','Reservations','Policy','Show in Add network']
+}
+
 function Records({rows,group,data,cloudById,open,notify,list,setDetails,toggleProvider,saving}) {
-  return <section className={'records '+(list?'list ':'')+group} aria-label={tabs[group][0]}>{rows.map(row=>{
+  return <section className={'records '+(list?'list ':'')+group} aria-label={tabs[group][0]}>
+    {list && <div className="list-head" aria-hidden="true">{columns[group].map(label=><span key={label}>{label}</span>)}</div>}
+    {rows.map(row=>{
     const network = group==='mappings' ? data.networks.find(item=>item.id===row.network) : group==='networks' ? row : null
     const provider = network ? cloudById.get(network.cloud) : row
     const block = network && capacity(network,provider)
@@ -85,7 +110,7 @@ function Records({rows,group,data,cloudById,open,notify,list,setDetails,togglePr
         <div className="meta"><span>VM network IP</span><code>{row.dest || 'Not specified'}</code></div>
       </> : <>
         <div className="policy"><strong>{row.first + row.last} reserved</strong> per subnet</div>
-        <div className="hint">First {row.first} · Last {row.last} · {fixed(row.id)?'Fixed policy':'Configurable'}</div>
+        <div className="hint">First {row.first} · Last {row.last} <span className="policy-type">{fixed(row.id)?'Fixed policy':'Configurable'}</span></div>
         <div className="meta"><ProviderSwitch cloud={row} disabled={saving} onChange={enabled=>toggleProvider(row,enabled)}/>{row.enabled!==false ? <button className="text" onClick={()=>open('networks',null,{cloud:row.id})}><Plus/>Add network</button> : <span>Hidden from new networks</span>}</div>
       </>}
     </article>
@@ -122,6 +147,7 @@ function Workspace({initial}) {
   const cloudById = new Map(data.clouds.map(item=>[item.id,item]))
   const networkById = new Map(data.networks.map(item=>[item.id,item]))
   const rows = data[group].filter(item=>{
+    if (filters.visibility && (item.enabled===false?'off':'enabled')!==filters.visibility) return false
     const network = networkById.get(item.network)
     const cloud = network?.cloud || item.cloud || 'unlinked'
     const haystack = [item.name,item.cidr,item.server,item.source,item.vm,item.dest,network?.name,network?.cidr,cloudById.get(cloud)?.name].join(' ').toLowerCase()
@@ -130,7 +156,7 @@ function Workspace({initial}) {
     if (filters.order==='size') return Number(left.cidr.split('/')[1])-Number(right.cidr.split('/')[1])
     return (filters.order==='reverse'?-1:1)*(left.name||left.vm).localeCompare(right.name||right.vm)
   })
-  const filtered = filters.query || filters.cloud
+  const filtered = filters.query || filters.cloud || filters.visibility
   const [,Icon,title,description,help] = tabs[group]
   function exportFile(){
     const anchor = document.createElement('a')
@@ -139,12 +165,12 @@ function Workspace({initial}) {
   return <>
     <a href="#content" className="skip">Skip to inventory</a>
     <div className="workspace">
-    <Sidebar {...{group,data,switchTab}}/>
+    <Sidebar {...{group,data,switchTab}} selectedCloud={filters.cloud} filterCloud={cloud=>setFilters({...filters,cloud})}/>
     <main className="wrap" id="content">
       <div className="page-title"><div><div className="heading"><h1>{title}</h1><Help label={title}>{help}</Help></div><p>{description}</p></div><div className="actions"><ThemeSwitch/><button aria-label="Export inventory" title="Download all records as JSON" onClick={exportFile}><Download/><span>Export</span></button><button className="primary" onClick={()=>open(group)}><Plus/>Add {titles[group]}</button></div></div>
       <Overview key={group} {...{data,group,cloudById}}/>
       <Toolbar {...{group,data,filters,setFilters,list}} setList={value=>{setList(value);localStorage.setItem('layout',value?'list':'grid')}}/>
-      {filtered && <div className="results">{rows.length} of {data[group].length} shown<button className="text" onClick={()=>setFilters(initialFilters)}><X/>Clear filters</button></div>}
+      {filtered && <div className="results"><span role="status">{rows.length} of {data[group].length} shown</span><button className="text" onClick={()=>setFilters(initialFilters)}><X/>Clear filters</button></div>}
       {rows.length ? <Records {...{rows,group,data,open,notify,cloudById,list,setDetails,toggleProvider,saving}}/> : filtered ? <div className="empty"><Search/><h2>No matches</h2><p>Try a different search or clear the filters.</p></div> : <div className="empty">
         <span className="empty-icon"><Icon/></span><h2>{group==='networks'?'Add your first network':'No VPN mappings yet'}</h2>
         <p>{group==='networks'?'Start with a blank network or customize one of these examples.':'Link a Pritunl WireGuard IP to the VM that uses it.'}</p>

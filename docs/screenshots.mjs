@@ -79,6 +79,11 @@ try {
     await button(section).click()
     assert.equal(await page.locator('article').count(), rows.length)
     await capture(file)
+    if (section==='Networks') {
+      await button('List view').click()
+      await capture('networks-list')
+      await button('Grid view').click()
+    }
     await button('Switch to dark mode').click()
     await capture(`${file}-dark`)
     await button('Switch to light mode').click()
