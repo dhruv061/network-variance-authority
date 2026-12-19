@@ -1,0 +1,17 @@
+services:
+  nva:
+    build: .
+    environment:
+      PORT: "${NVA_PORT:-4317}"
+    ports:
+      - "127.0.0.1:${NVA_PORT:-4317}:${NVA_PORT:-4317}"
+    volumes:
+      - nva-data:/app/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  nva-data:

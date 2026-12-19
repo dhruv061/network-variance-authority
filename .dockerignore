@@ -1,0 +1,11 @@
+**
+!package.json
+!package-lock.json
+!build.mjs
+!server.mjs
+!src/
+!src/*.jsx
+!src/inventory.mjs
+!src/index.html
+!src/styles.css
+!src/nva.svg

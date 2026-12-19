@@ -1,27 +1,169 @@
-# NVA — Network Variance Authority
+<p align="center">
+  <img src="docs/images/nva-banner.svg" width="100%" alt="NVA — Network Variance Authority. Every network. Every IP. One authority.">
+</p>
 
-Private IPv4 inventory and Pritunl WireGuard assignment register for one operator on this Mac. No sign-in, cloud keys, agents on VMs, or infrastructure changes. The app binds to loopback only. Do not expose it as a shared service.
+<p align="center">
+  <strong>Private IPv4 planning and VPN mapping across clouds, on your own machine.</strong>
+</p>
 
-## Run
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#networks">Networks</a> ·
+  <a href="#vpn-mappings">VPN mappings</a> ·
+  <a href="#cloud-providers">Cloud providers</a> ·
+  <a href="#storage-and-backups">Backups</a> ·
+  <a href="#development">Development</a>
+</p>
 
-Use Node.js 24 or newer. Dependencies are installed here; run `npm ci` if moving to a new checkout. From the project directory, run `npm start` and visit `http://127.0.0.1:4317`. Stop the server with Ctrl+C. To change port, use `PORT=4318 npm start`.
+You’re about to create an AWS subnet. Does its range overlap a network you already have in Azure? How many IPs can you use after reservations? And which VM has the WireGuard address `10.77.0.2`?
 
-## Use
+**NVA (Network Variance Authority)** answers those questions from one local inventory. Enter your subnets and VPN assignments manually. NVA checks the ranges, calculates capacity, and saves the records in SQLite. It doesn’t need cloud credentials, scan your infrastructure, or change anything in your cloud accounts.
 
-1. Open **Cloud providers** in the sidebar. The on/off switch controls visibility in **Add network** without affecting saved records. Check configurable reservations against your allocation pool. A provider's policy applies to all of its networks.
-2. Choose **Add network**. Enter the provider, name and aligned private IPv4 subnet. Validation includes all saved networks, even when filtered or hidden. Click a saved card to see its full and usable IP ranges. The checks use the local inventory, not a cloud API.
-3. Under **VPN mappings**, record the Pritunl server, WireGuard IP and destination VM. The network link and VM network address are optional. Each tunnel IP and each supplied VM network IP must be unique. Unlink or reassign mappings before deleting a linked network.
-4. Search the VPN panel by either address, VM, network, or server. Inventory totals cover all records; filters narrow the displayed results only. The pencil opens edit and delete controls.
+## Quick start
 
-## Capacity rules
+With Docker and the Compose plugin running, clone the repository and start NVA:
 
-- Private IPv4 is limited to the three [RFC 1918](https://www.rfc-editor.org/rfc/rfc1918) blocks. Overlaps, including containment in either direction, are rejected. IPv6 and nested VPC/subnet hierarchies are outside this model.
-- Each record models **one subnet**. Capacity is `2^(32 − prefix) − first − last`, not remaining unassigned IPs. For a multi-subnet VNet or VPC, enter the individual disjoint subnets instead of their parent to count reservations accurately.
-- [Standard Azure subnet](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq): first four and last one. [Google Cloud primary subnet range](https://cloud.google.com/vpc/docs/subnets): first two and last two. Minimum block size for both presets is /29. Use a separate custom profile for exceptional reservation rules.
-- Standard AWS subnets use the first four and last one, with /16 through /28 prefixes. Oracle Cloud uses the first two and last one. Other configurable profiles default to excluding only the network and broadcast addresses. Adjust the leading and trailing counts to match your allocation pool. Disjoint reserved holes are not modeled.
+```sh
+git clone https://github.com/dhruv061/NVA-Network-Variance-Authority.git
+cd NVA-Network-Variance-Authority
+docker compose up -d --build
+```
 
-## Local storage and verification
+Open **[http://127.0.0.1:4317](http://127.0.0.1:4317)** and choose **Add network**. A fresh install includes 12 cloud providers and no networks or VPN mappings. All screenshots below use fictional data.
 
-`data/netspace.sqlite` is the source of truth. Stop the server before copying or restoring the SQLite file. **Export** downloads a JSON snapshot including provider logos, not a database restore file. Both contain private inventory; keep them private. Concurrent edits from stale tabs are rejected to avoid lost updates.
+Already have the repo? **`docker compose up -d --build`** is the only setup command. The [Dockerfile](Dockerfile) builds the UI and runs the server as a non-root user. [Compose](compose.yaml) publishes the port on localhost and keeps SQLite in a named volume. No separate database or local Node.js installation is required.
 
-`npm test` runs address and inventory checks. `npm run test:ui` needs Google Chrome and uses a temporary SQLite directory, including for restart tests. Screenshots in `.ai-agents/checks/` use sample data only. Development skills and product context are in `.ai-agents/skills/` and `.ai-agents/context/`.
+| Task | Command |
+| --- | --- |
+| Check status | `docker compose ps` |
+| Follow startup logs | `docker compose logs -f nva` |
+| Stop and keep the inventory | `docker compose down` |
+| Start again after an update | `docker compose up -d --build` |
+| Use port 4318 instead (macOS/Linux) | `NVA_PORT=4318 docker compose up -d --build` |
+
+> [!IMPORTANT]
+> NVA is for one operator on a trusted machine. It has no sign-in. Keep the port on localhost. Docker starts with its **own** database; it does not read an existing Node.js installation’s `data/` directory.
+
+<details>
+<summary><strong>Run without Docker · Node.js 24 or newer</strong></summary>
+
+From the repository root, run:
+
+```sh
+npm ci
+npm start
+```
+
+Open [http://127.0.0.1:4317](http://127.0.0.1:4317). Press `Ctrl+C` to stop. If the port is busy, use `PORT=4318 npm start` on macOS or Linux and open [port 4318](http://127.0.0.1:4318).
+
+</details>
+
+## Networks
+
+The demo workspace has **9 networks across 9 clouds**. Together they contain **2,592 addresses**. Provider policies reserve **27**, leaving **2,565 usable**. Search by name or CIDR, filter by provider, or switch to list view. The totals always cover the entire inventory.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/networks-dark.png">
+  <img src="docs/images/networks.png" width="100%" alt="Network inventory with nine subnets, their providers, usable ranges, and reserved IP counts">
+</picture>
+
+<p align="center"><a href="docs/images/networks.png">Full page · Light</a> &nbsp; / &nbsp; <a href="docs/images/networks-dark.png">Full page · Dark</a></p>
+
+### Catch an overlap before you save
+
+1. In **Networks → Add network**, choose **Microsoft Azure**, name the network `app-east`, enter `10.20.0.0/24`, and save it.
+2. Try adding `batch-jobs` on **AWS** with `10.20.0.128/25`. That block falls inside `app-east`. NVA names both networks and blocks the save, even if your current filter hides Azure.
+3. Change the new range to `10.20.1.0/25`. In this example, all checks pass: **128 total − 5 reserved = 123 usable**.
+
+| Overlap detected | All checks passed |
+| :---: | :---: |
+| [![The AWS subnet falls inside the saved Azure subnet](docs/images/overlap.png)](docs/images/overlap.png) | [![The corrected AWS subnet has 123 usable addresses](docs/images/valid.png)](docs/images/valid.png) |
+
+<details>
+<summary><strong>See the full and usable ranges for app-east</strong></summary>
+
+Open a network card to see the provider, CIDR, full IP range, and usable endpoints. For `app-east`, the full range starts at `10.20.0.0`, but the first usable address is `10.20.0.4`.
+
+<p align="center"><img src="docs/images/details.png" width="480" alt="Azure app-east network details, including full and usable ranges and 251 usable IPs"></p>
+
+</details>
+
+## VPN mappings
+
+Search for `10.77.0.2` to find the VM that uses it. In this example, the WireGuard address belongs to `api-01` on the Pritunl server `pritunl-east`. The VM also has a separate Azure network address, `10.20.0.10`.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/vpn-dark.png">
+  <img src="docs/images/vpn.png" width="100%" alt="Nine WireGuard IP assignments across three Pritunl servers, including eight linked VMs and one standalone mapping">
+</picture>
+
+<p align="center"><a href="docs/images/vpn.png">Full page · Light</a> &nbsp; / &nbsp; <a href="docs/images/vpn-dark.png">Full page · Dark</a></p>
+
+Choose **Add mapping** and enter the Pritunl server, WireGuard private IP, and destination VM. The destination network and VM network IP are optional. If you supply both, NVA checks that the VM address is usable in that subnet.
+
+Each WireGuard IP must be unique, and each supplied VM network IP must be unique. Unlink or reassign mappings before deleting a linked network. The page shows recorded assignments, not live VPN sessions.
+
+## Cloud providers
+
+Turn a provider **Off** to hide it from **Add network** without changing existing records. Choose **Add cloud** to create a profile with a name, optional logo, and reservation counts. A profile’s policy applies to every subnet that uses it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/providers-dark.png">
+  <img src="docs/images/providers.png" width="100%" alt="All twelve cloud provider profiles with logos, reservation policies, and visibility switches">
+</picture>
+
+<p align="center"><a href="docs/images/providers.png">Full page · Light</a> &nbsp; / &nbsp; <a href="docs/images/providers-dark.png">Full page · Dark</a></p>
+
+### How NVA counts addresses
+
+Each entry represents **one subnet**. NVA accepts aligned IPv4 blocks entirely inside the [RFC 1918](https://www.rfc-editor.org/rfc/rfc1918) ranges `10.0.0.0/8`, `172.16.0.0/12`, or `192.168.0.0/16`. It rejects duplicates and overlapping ranges, including a subnet inside a larger saved block. For a VPC or VNet with several subnets, enter the individual disjoint subnets rather than the parent and its children.
+
+**Usable IPs = 2<sup>32 − prefix length</sup> − addresses reserved at the start − addresses reserved at the end.**
+
+| NVA profile | First | Last | Usable in a `/24` | Rule in NVA |
+| --- | ---: | ---: | ---: | --- |
+| Microsoft Azure | 4 | 1 | 251 | Fixed · `/29` or larger block |
+| Google Cloud | 2 | 2 | 252 | Fixed · `/29` or larger block |
+| AWS | 4 | 1 | 251 | Fixed · `/16` through `/28` |
+| Oracle Cloud | 2 | 1 | 253 | Fixed |
+| Other profiles and new clouds | 1 | 1 | 254 | Configurable defaults |
+
+**Usable does not mean unassigned.** VM assignments do not reduce this figure. Check configurable counts against your actual allocation pool. Use a custom profile for exceptions to a fixed policy. NVA does not model IPv6, reserved holes in the middle of a range, or separate overlapping address spaces.
+
+## Storage and backups
+
+| Installation | SQLite database |
+| --- | --- |
+| Docker Compose | `/app/data/netspace.sqlite` in the project’s `nva-data` volume |
+| Node.js | `data/netspace.sqlite` in the repository |
+
+The filename is retained for compatibility. **Export** downloads `nva-inventory.json`, including provider logos. It is a readable snapshot, not a database restore file. Keep exports and backups private. Never attach real inventory to an issue or pull request.
+
+To back up Docker data, stop writes before copying the file. Run these commands from the repository root, choosing a new backup filename each time:
+
+```sh
+docker compose stop nva
+docker compose cp nva:/app/data/netspace.sqlite ../nva-backup.sqlite
+docker compose start nva
+```
+
+For a Node.js installation, stop the server before copying or restoring `data/netspace.sqlite`. **Do not run `docker compose down -v` unless you intend to delete the Docker inventory.**
+
+## Development
+
+The React UI and Node.js server share the [same validation logic](src/inventory.mjs). The [server](server.mjs) checks each update again before writing to SQLite. A revision number prevents an older browser tab from silently overwriting a newer save.
+
+From a local checkout with Node.js 24+ and `npm ci` completed:
+
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Bundle the interface and local fonts with esbuild. |
+| `npm test` | Test CIDR math, overlap detection, reservations, and mapping rules. |
+| `npm run test:ui` | Exercise the app in Chrome using a temporary SQLite database. |
+| `npm run docs:screenshots` | Recreate this gallery in Chrome from [fictional demo records](docs/screenshots.mjs). |
+
+The last two commands require Google Chrome. Both start an isolated server and remove their temporary database afterward.
+
+### Contributing
+
+For a bug report, include the steps to reproduce it, expected behavior, and a fictional example. For changes to address calculations, add a test for the boundary case. Run both test suites before submitting a pull request. If the interface changes, regenerate the gallery and review the screenshots before committing them.

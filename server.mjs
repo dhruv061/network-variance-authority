@@ -55,4 +55,5 @@ const server = createServer(async (request,response) => {
     response.end(body)
   } catch { send(404,{error:'Not found'}) }
 })
-server.listen(Number(process.env.PORT || 4317),'127.0.0.1',() => console.log(`NVA: http://127.0.0.1:${server.address().port}`))
+const bindAddress = process.argv.includes('--container') ? '0.0.0.0' : '127.0.0.1'
+server.listen(Number(process.env.PORT || 4317),bindAddress,() => console.log(`NVA: http://127.0.0.1:${server.address().port}`))
