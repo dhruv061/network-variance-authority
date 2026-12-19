@@ -1,23 +1,28 @@
-<p align="center">
-  <img src="docs/images/nva-banner.svg" width="100%" alt="NVA — Network Variance Authority. Every network. Every IP. One authority.">
-</p>
+<h1 align="center">
+  <img src="src/nva.svg" width="80" height="80" alt="NVA logo"><br>
+  NVA — Network Variance Authority
+</h1>
 
 <p align="center">
-  <strong>Private IPv4 planning and VPN mapping across clouds, on your own machine.</strong>
+  Plan private subnets, catch overlaps across clouds, and trace WireGuard IPs to VMs.
 </p>
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
-  <a href="#networks">Networks</a> ·
-  <a href="#vpn-mappings">VPN mappings</a> ·
-  <a href="#cloud-providers">Cloud providers</a> ·
+  <a href="#screenshots">Screenshots</a> ·
   <a href="#storage-and-backups">Backups</a> ·
   <a href="#development">Development</a>
 </p>
 
-You’re about to create an AWS subnet. Does its range overlap a network you already have in Azure? How many IPs can you use after reservations? And which VM has the WireGuard address `10.77.0.2`?
+NVA keeps your networks and VPN assignments in a local SQLite database. Add a subnet manually to check it against every saved range and see how many IPs are usable after provider reservations. NVA needs no cloud credentials and never scans or changes your infrastructure.
 
-**NVA (Network Variance Authority)** answers those questions from one local inventory. Enter your subnets and VPN assignments manually. NVA checks the ranges, calculates capacity, and saves the records in SQLite. It doesn’t need cloud credentials, scan your infrastructure, or change anything in your cloud accounts.
+## Screenshots
+
+| [Networks](#networks) | [VPN mappings](#vpn-mappings) | [Cloud providers](#cloud-providers) |
+| :---: | :---: | :---: |
+| [![Subnet cards and IP capacity across nine clouds](docs/images/networks.png)](docs/images/networks.png) | [![WireGuard addresses and destination VMs in dark mode](docs/images/vpn-dark.png)](docs/images/vpn-dark.png) | [![Twelve provider profiles with reservation settings](docs/images/providers.png)](docs/images/providers.png) |
+
+Click a screenshot to open it at full size, or select a page name for its walkthrough. All examples use fictional data.
 
 ## Quick start
 
@@ -29,7 +34,7 @@ cd NVA-Network-Variance-Authority
 docker compose up -d --build
 ```
 
-Open **[http://127.0.0.1:4317](http://127.0.0.1:4317)** and choose **Add network**. A fresh install includes 12 cloud providers and no networks or VPN mappings. All screenshots below use fictional data.
+Open **[http://127.0.0.1:4317](http://127.0.0.1:4317)** and choose **Add network**. A fresh install includes 12 cloud providers and no networks or VPN mappings.
 
 Already have the repo? **`docker compose up -d --build`** is the only setup command. The [Dockerfile](Dockerfile) builds the UI and runs the server as a non-root user. [Compose](compose.yaml) publishes the port on localhost and keeps SQLite in a named volume. No separate database or local Node.js installation is required.
 
@@ -167,3 +172,5 @@ The last two commands require Google Chrome. Both start an isolated server and r
 ### Contributing
 
 For a bug report, include the steps to reproduce it, expected behavior, and a fictional example. For changes to address calculations, add a test for the boundary case. Run both test suites before submitting a pull request. If the interface changes, regenerate the gallery and review the screenshots before committing them.
+
+![NVA — Network Variance Authority. Every network. Every IP. One authority.](docs/images/nva-banner.svg)
