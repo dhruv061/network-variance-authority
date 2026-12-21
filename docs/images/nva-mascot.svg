@@ -1,0 +1,231 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520" role="img" aria-labelledby="mascot-title mascot-desc">
+  <title id="mascot-title">NVA Patrol Mascot</title>
+  <desc id="mascot-desc">A friendly charcoal and copper robotic network patrol officer wearing the NVA node badge and inspecting a valid green subnet block and a blocked red overlapping subnet block.</desc>
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#e87827" stop-opacity=".18"/>
+      <stop offset="58%" stop-color="#e87827" stop-opacity=".07"/>
+      <stop offset="100%" stop-color="#e87827" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3a3530"/>
+      <stop offset="52%" stop-color="#26231f"/>
+      <stop offset="100%" stop-color="#191714"/>
+    </linearGradient>
+    <linearGradient id="capGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3f3934"/>
+      <stop offset="100%" stop-color="#1d1a17"/>
+    </linearGradient>
+    <linearGradient id="copperGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffb15e"/>
+      <stop offset="48%" stop-color="#e87827"/>
+      <stop offset="100%" stop-color="#b54b0e"/>
+    </linearGradient>
+    <linearGradient id="copperVertical" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffbb70"/>
+      <stop offset="100%" stop-color="#c45414"/>
+    </linearGradient>
+    <linearGradient id="visorGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1f1c19"/>
+      <stop offset="100%" stop-color="#0e0d0c"/>
+    </linearGradient>
+    <linearGradient id="glassTint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".22"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity=".04"/>
+      <stop offset="100%" stop-color="#e87827" stop-opacity=".14"/>
+    </linearGradient>
+    <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff7e2"/>
+      <stop offset="65%" stop-color="#ffd08a"/>
+      <stop offset="100%" stop-color="#e87827" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="greenGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#5cf0c0"/>
+      <stop offset="60%" stop-color="#087b56" stop-opacity=".6"/>
+      <stop offset="100%" stop-color="#087b56" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1b1612" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#1b1612" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Subtle background network orbit -->
+  <circle cx="260" cy="250" r="228" fill="url(#halo)"/>
+  <g fill="none" stroke="#e87827" stroke-linecap="round">
+    <ellipse cx="260" cy="285" rx="196" ry="74" stroke-width="1.5" stroke-dasharray="6 9" opacity=".32" transform="rotate(-11 260 285)"/>
+    <ellipse cx="260" cy="272" rx="164" ry="52" stroke-width="1.2" opacity=".2" transform="rotate(9 260 272)"/>
+    <path d="M98 192 146 168M376 154 418 128M104 344 150 326M364 366 410 382" stroke-width="1.5" opacity=".25"/>
+  </g>
+  <!-- Ambient orbit nodes -->
+  <g fill="#f8f6f2" stroke="#e87827" stroke-width="2.5">
+    <circle cx="96" cy="193" r="5"/>
+    <circle cx="420" cy="126" r="5.5"/>
+    <circle cx="101" cy="345" r="4.5"/>
+    <circle cx="412" cy="383" r="4.5"/>
+  </g>
+
+  <!-- Floating valid subnet badge (left) -->
+  <g transform="translate(86 116)">
+    <ellipse cx="30" cy="52" rx="22" ry="6" fill="#087b56" opacity=".18"/>
+    <rect x="0" y="0" width="60" height="44" rx="12" fill="#e9faf3" stroke="#087b56" stroke-width="2.5"/>
+    <path d="M19 23 27 31 42 15" fill="none" stroke="#087b56" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Floating blocked overlap badge (right) -->
+  <g transform="translate(388 158)">
+    <ellipse cx="28" cy="50" rx="20" ry="5.5" fill="#b42336" opacity=".18"/>
+    <rect x="0" y="0" width="56" height="42" rx="11" fill="#fff1f2" stroke="#b42336" stroke-width="2.5"/>
+    <path d="M20 14 36 28M36 14 20 28" fill="none" stroke="#b42336" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Ground shadow -->
+  <ellipse cx="256" cy="456" rx="112" ry="18" fill="url(#shadowGrad)"/>
+
+  <!-- Feet -->
+  <g>
+    <rect x="190" y="422" width="54" height="30" rx="14" fill="url(#bodyGrad)" stroke="#5c4f43" stroke-width="2.5"/>
+    <path d="M197 440 H237" stroke="url(#copperGrad)" stroke-width="4" stroke-linecap="round"/>
+    <rect x="268" y="422" width="54" height="30" rx="14" fill="url(#bodyGrad)" stroke="#5c4f43" stroke-width="2.5"/>
+    <path d="M275 440 H315" stroke="url(#copperGrad)" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Legs -->
+  <rect x="202" y="388" width="32" height="40" rx="12" fill="url(#bodyGrad)" stroke="#5c4f43" stroke-width="2.2"/>
+  <rect x="278" y="388" width="32" height="40" rx="12" fill="url(#bodyGrad)" stroke="#5c4f43" stroke-width="2.2"/>
+
+  <!-- Left arm raised in a friendly patrol wave (clean connected joint) -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M170 302 Q132 308 118 270" fill="none" stroke="#5c4f43" stroke-width="32"/>
+    <path d="M170 302 Q132 308 118 270" fill="none" stroke="url(#bodyGrad)" stroke-width="27"/>
+    <!-- Wrist cuff -->
+    <circle cx="118" cy="272" r="14" fill="url(#copperGrad)" stroke="#181512" stroke-width="2.5"/>
+    <!-- Friendly waving patrol palm -->
+    <g transform="translate(111 250) rotate(-18)">
+      <rect x="-15" y="-18" width="30" height="30" rx="11" fill="url(#copperGrad)" stroke="#181512" stroke-width="2.5"/>
+      <rect x="-9" y="-11" width="18" height="16" rx="5" fill="#fff4df"/>
+      <circle cx="0" cy="-3" r="3" fill="#087b56"/>
+    </g>
+  </g>
+
+  <!-- Right arm angled out and up to hold magnifying lens toward overlap badge -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M342 302 Q378 320 390 302" fill="none" stroke="#5c4f43" stroke-width="32"/>
+    <path d="M342 302 Q378 320 390 302" fill="none" stroke="url(#bodyGrad)" stroke-width="27"/>
+  </g>
+
+  <!-- Torso / Patrol Chassis -->
+  <g>
+    <!-- Shoulders -->
+    <circle cx="172" cy="298" r="22" fill="url(#copperGrad)" stroke="#181512" stroke-width="2.5"/>
+    <circle cx="340" cy="298" r="22" fill="url(#copperGrad)" stroke="#181512" stroke-width="2.5"/>
+    <!-- Chest shell -->
+    <rect x="174" y="276" width="164" height="122" rx="34" fill="url(#bodyGrad)" stroke="#5c4f43" stroke-width="2.5"/>
+    <!-- Subtle chest sheen -->
+    <path d="M202 287 H310" stroke="#fff4df" stroke-width="2.5" stroke-linecap="round" opacity=".14"/>
+    <!-- Patrol sash / belt -->
+    <rect x="178" y="362" width="156" height="16" rx="8" fill="#181614"/>
+    <rect x="178" y="366" width="156" height="8" rx="4" fill="url(#copperGrad)"/>
+    <rect x="236" y="360" width="40" height="20" rx="6" fill="#2e2a26" stroke="#5c4f43" stroke-width="1.8"/>
+    <circle cx="248" cy="370" r="3" fill="#34d399"/>
+    <circle cx="256" cy="370" r="3" fill="#ffd08a"/>
+    <circle cx="264" cy="370" r="3" fill="#e87827"/>
+
+    <!-- Authentic NVA emblem badge on chest (from src/nva.svg) -->
+    <g transform="translate(226 293) scale(0.94)">
+      <circle cx="32" cy="32" r="31" fill="url(#copperGrad)"/>
+      <circle cx="32" cy="32" r="26.5" fill="none" stroke="#241e18" stroke-width="2.2"/>
+      <path d="M32 5v5m0 44v5M5 32h5m44 0h5" stroke="#241e18" stroke-width="2"/>
+      <path d="M20 44V20l24 24V20" fill="none" stroke="#241e18" stroke-width="6" stroke-linejoin="round"/>
+      <g fill="#fff4df" stroke="#241e18" stroke-width="3.5">
+        <circle cx="20" cy="44" r="4.5"/><circle cx="20" cy="20" r="4.5"/>
+        <circle cx="44" cy="44" r="4.5"/><circle cx="44" cy="20" r="4.5"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Magnifying lens held firmly by right hand -->
+  <g transform="translate(402 272) rotate(12)">
+    <rect x="-6" y="20" width="12" height="36" rx="6" fill="url(#copperGrad)" stroke="#181512" stroke-width="2.5"/>
+    <circle cx="0" cy="0" r="26" fill="#1b1917" stroke="url(#copperVertical)" stroke-width="6.5"/>
+    <circle cx="0" cy="0" r="20" fill="#2c2723"/>
+    <circle cx="0" cy="0" r="19" fill="url(#glassTint)"/>
+    <!-- Subtle CIDR crosshair inside lens -->
+    <circle cx="0" cy="0" r="11" fill="none" stroke="#ffd08a" stroke-width="1.6" opacity=".78" stroke-dasharray="4 3"/>
+    <path d="M-15 0 H15M0 -15 V15" stroke="#ffd08a" stroke-width="1.2" opacity=".48"/>
+    <path d="M-11 -11 A16 16 0 0 1 7 -13" fill="none" stroke="#fff7e2" stroke-width="2.8" stroke-linecap="round" opacity=".55"/>
+  </g>
+  <!-- Right gloved hand gripping magnifying handle -->
+  <circle cx="391" cy="304" r="14" fill="url(#copperGrad)" stroke="#181512" stroke-width="2.5"/>
+  <circle cx="391" cy="304" r="5" fill="#fff4df" opacity=".7"/>
+
+  <!-- Neck collar -->
+  <rect x="228" y="258" width="56" height="22" rx="10" fill="#1d1a17" stroke="#141210" stroke-width="2.5"/>
+  <path d="M238 269 H274" stroke="#e87827" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Head & Ears -->
+  <g>
+    <!-- Side ear nodes -->
+    <circle cx="152" cy="196" r="20" fill="url(#copperGrad)" stroke="#141210" stroke-width="3"/>
+    <circle cx="152" cy="196" r="9" fill="#fff4df" stroke="#141210" stroke-width="2.5"/>
+    <circle cx="360" cy="196" r="20" fill="url(#copperGrad)" stroke="#141210" stroke-width="3"/>
+    <circle cx="360" cy="196" r="9" fill="#fff4df" stroke="#141210" stroke-width="2.5"/>
+
+    <!-- Antenna with emerald verified beacon -->
+    <line x1="336" y1="126" x2="352" y2="86" stroke="#6c5f52" stroke-width="5.5" stroke-linecap="round"/>
+    <circle cx="354" cy="82" r="18" fill="url(#greenGlow)"/>
+    <circle cx="354" cy="82" r="9" fill="#2bd69c" stroke="#181512" stroke-width="2.5"/>
+    <circle cx="351.5" cy="79.5" r="2.8" fill="#eafff7"/>
+
+    <!-- Head shell -->
+    <rect x="160" y="128" width="192" height="138" rx="54" fill="url(#bodyGrad)" stroke="#5c4f43" stroke-width="2.5"/>
+    <!-- Highlight rim -->
+    <path d="M200 139 H312" stroke="#fff4df" stroke-width="3" stroke-linecap="round" opacity=".16"/>
+
+    <!-- Visor bezel -->
+    <rect x="180" y="156" width="152" height="84" rx="30" fill="#3a332d" stroke="#141210" stroke-width="2"/>
+    <rect x="186" y="162" width="140" height="72" rx="25" fill="url(#visorGrad)"/>
+    <rect x="186" y="162" width="140" height="72" rx="25" fill="url(#glassTint)"/>
+
+    <!-- Expressive glowing eyes -->
+    <g filter="url(#softGlow)">
+      <ellipse cx="226" cy="195" rx="20" ry="16" fill="url(#eyeGlow)" opacity=".35"/>
+      <ellipse cx="286" cy="195" rx="20" ry="16" fill="url(#eyeGlow)" opacity=".35"/>
+      <rect x="215" y="180" width="22" height="28" rx="11" fill="#fff4df"/>
+      <rect x="275" y="180" width="22" height="28" rx="11" fill="#fff4df"/>
+    </g>
+    <!-- Clean friendly eye focus -->
+    <rect x="220" y="187" width="12" height="15" rx="6" fill="#e87827"/>
+    <rect x="280" y="187" width="12" height="15" rx="6" fill="#e87827"/>
+    <circle cx="223.5" cy="190" r="2.8" fill="#fff9eb"/>
+    <circle cx="283.5" cy="190" r="2.8" fill="#fff9eb"/>
+    <!-- Subtle warm cheek glow -->
+    <ellipse cx="204" cy="211" rx="7" ry="3.5" fill="#e87827" opacity=".42"/>
+    <ellipse cx="308" cy="211" rx="7" ry="3.5" fill="#e87827" opacity=".42"/>
+    <!-- Confident friendly smile -->
+    <path d="M242 216 Q256 225 270 216" fill="none" stroke="#ffd08a" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Glass reflection streak -->
+    <path d="M198 176 Q212 169 230 169" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".32"/>
+  </g>
+
+  <!-- Stylized patrol cap -->
+  <g>
+    <!-- Crown -->
+    <path d="M168 140 Q176 80 256 76 Q336 80 344 140 Z" fill="url(#capGrad)" stroke="#5c4f43" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- Copper cap band -->
+    <path d="M168 130 Q256 116 344 130 L342 145 Q256 131 170 145 Z" fill="url(#copperGrad)" stroke="#141210" stroke-width="2.5"/>
+    <!-- Glossy visor brim -->
+    <path d="M174 142 Q256 164 338 142 Q256 128 174 142 Z" fill="#181614" stroke="#141210" stroke-width="2.5"/>
+    <path d="M204 144 Q256 154 308 144" fill="none" stroke="#fff4df" stroke-width="2" stroke-linecap="round" opacity=".2"/>
+    <!-- Miniature patrol shield badge on cap -->
+    <g transform="translate(238 88)">
+      <path d="M18 0 L34 6 V17 C34 26 27 32 18 35 C9 32 2 26 2 17 V6 Z" fill="url(#copperGrad)" stroke="#141210" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M18 6 L28 10 V17 C28 23 23 27 18 29 C13 27 8 23 8 17 V10 Z" fill="#241e18"/>
+      <path d="M13 20 V13 L23 20 V13" fill="none" stroke="#fff4df" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
