@@ -1,6 +1,6 @@
 import React, {useState, useRef, useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ArrowDownWideNarrow, ArrowRight, Check, ChevronDown, Cloud, Copy, Download, HardDrive, LayoutGrid, List, ListFilter, Pencil, Plus, Search, Server, ShieldCheck, X} from 'lucide-react'
+import {ArrowDownWideNarrow, ArrowRight, Check, ChevronDown, Cloud, CloudDownload, Copy, Download, HardDrive, LayoutGrid, List, ListFilter, Pencil, Plus, Search, Server, ShieldCheck, X} from 'lucide-react'
 import '@fontsource-variable/inter'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import './styles.css'
@@ -8,6 +8,8 @@ import {capacity, number, fixed, address, change} from './inventory.mjs'
 import {Editor,titles,ProviderSwitch} from './editor.jsx'
 import {Logo} from './art.jsx'
 import {tabs, Help, Sidebar, Overview, ThemeSwitch} from './dashboard.jsx'
+import {CloudDocs,FetchNetworks} from './clouds.jsx'
+import {commands} from './clouds.mjs'
 
 const initialFilters = {query:'',cloud:'',visibility:'',order:'name'}
 const examples = [['azure','production-vnet','10.0.0.0/24'],['gcp','staging-vpc','172.16.0.0/20'],['ovh','private-backend','192.168.1.0/26']]
@@ -82,15 +84,16 @@ function NetworkDetails({network,provider,close,edit,notify}) {
 const columns = {
   networks:['Network','Subnet CIDR','IP capacity','Usable range'],
   mappings:['Destination VM','WireGuard IP','Pritunl server → VM','VM network IP'],
-  clouds:['Cloud provider','Reservations','Policy','Show in Add network']
+  clouds:['Cloud provider','Reservations','Policy','Visibility and actions']
 }
 
-function Records({rows,group,data,cloudById,open,notify,list,setDetails,toggleProvider,saving}) {
+function Records({rows,group,data,cloudById,open,notify,list,setDetails,toggleProvider,saving,start}) {
   return <section className={'records '+(list?'list ':'')+group} aria-label={tabs[group][0]}>
     {list && <div className="list-head" aria-hidden="true">{columns[group].map(label=><span key={label}>{label}</span>)}</div>}
     {rows.map(row=>{
     const network = group==='mappings' ? data.networks.find(item=>item.id===row.network) : group==='networks' ? row : null
     const provider = network ? cloudById.get(network.cloud) : row
+    const live = Object.hasOwn(commands,row.id)
     const block = network && capacity(network,provider)
     const count = data.networks.filter(item=>item.cloud===row.id).length
     const subtitle = group==='clouds' ? count+' network'+(count===1?'':'s') : group==='networks' ? provider.name : network ? provider.name+' · '+network.name : 'Standalone mapping'
@@ -111,7 +114,9 @@ function Records({rows,group,data,cloudById,open,notify,list,setDetails,togglePr
       </> : <>
         <div className="policy"><strong>{row.first + row.last} reserved</strong> per subnet</div>
         <div className="hint">First {row.first} · Last {row.last} <span className="policy-type">{fixed(row.id)?'Fixed policy':'Configurable'}</span></div>
-        <div className="meta"><ProviderSwitch cloud={row} disabled={saving} onChange={enabled=>toggleProvider(row,enabled)}/>{row.enabled!==false ? <button className="text" onClick={()=>open('networks',null,{cloud:row.id})}><Plus/>Add network</button> : <span>Hidden from new networks</span>}</div>
+        <div className="meta"><ProviderSwitch cloud={row} disabled={saving} onChange={enabled=>toggleProvider(row,enabled)}/>{row.enabled!==false ? <>
+          {live && <button className="text" aria-label={`Fetch ${row.name} networks`} disabled={saving} onClick={()=>start(row)}><CloudDownload/>Fetch</button>}
+          <button className="text" onClick={()=>open('networks',null,{cloud:row.id})}><Plus/>Add network</button></> : <span>Hidden from new networks</span>}</div>
       </>}
     </article>
   })}</section>
@@ -124,11 +129,17 @@ function Workspace({initial}) {
   const [list,setList] = useState(localStorage.getItem('layout')==='list')
   const [editor,setEditor] = useState(null)
   const [details,setDetails] = useState(null)
+  const [docs,setDocs] = useState(null)
+  const [source,setSource] = useState(null)
+  function start(cloud) { setSource({cloud}) }
   const [saving,setSaving] = useState(false)
   const [toast,setToast] = useState('')
   const timer = useRef(null)
   function notify(message){clearTimeout(timer.current);setToast(message);timer.current=setTimeout(()=>setToast(''),2600)}
-  function switchTab(key){setGroup(key);setFilters(initialFilters);setEditor(null)}
+  function switchTab(key){
+    if (key==='docs') return setDocs(docs || data.clouds[0].id)
+    setDocs(null);setGroup(key);setFilters(initialFilters);setEditor(null)
+  }
   function open(key,row,seed){setEditor({group:key,row,seed})}
   async function save(next,message){
     const result = await fetch('/api/inventory',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,data:next})})
@@ -165,21 +176,29 @@ function Workspace({initial}) {
   return <>
     <a href="#content" className="skip">Skip to inventory</a>
     <div className="workspace">
-    <Sidebar {...{group,data,switchTab}} selectedCloud={filters.cloud} filterCloud={cloud=>setFilters({...filters,cloud})}/>
+    <Sidebar group={docs?'docs':group} {...{data,switchTab}} selectedCloud={filters.cloud} filterCloud={cloud=>setFilters({...filters,cloud})}/>
     <main className="wrap" id="content">
+      {docs ? <CloudDocs cloud={cloudById.get(docs)} clouds={data.clouds} {...{setDocs,start,notify}}/> : <>
       <div className="page-title"><div><div className="heading"><h1>{title}</h1><Help label={title}>{help}</Help></div><p>{description}</p></div><div className="actions"><ThemeSwitch/><button aria-label="Export inventory" title="Download all records as JSON" onClick={exportFile}><Download/><span>Export</span></button><button className="primary" onClick={()=>open(group)}><Plus/>Add {titles[group]}</button></div></div>
       <Overview key={group} {...{data,group,cloudById}}/>
       <Toolbar {...{group,data,filters,setFilters,list}} setList={value=>{setList(value);localStorage.setItem('layout',value?'list':'grid')}}/>
       {filtered && <div className="results"><span role="status">{rows.length} of {data[group].length} shown</span><button className="text" onClick={()=>setFilters(initialFilters)}><X/>Clear filters</button></div>}
-      {rows.length ? <Records {...{rows,group,data,open,notify,cloudById,list,setDetails,toggleProvider,saving}}/> : filtered ? <div className="empty"><Search/><h2>No matches</h2><p>Try a different search or clear the filters.</p></div> : <div className="empty">
+      {rows.length ? <Records {...{rows,group,data,open,notify,cloudById,list,setDetails,toggleProvider,saving,start}}/> : filtered ? <div className="empty"><Search/><h2>No matches</h2><p>Try a different search or clear the filters.</p></div> : <div className="empty">
         <span className="empty-icon"><Icon/></span><h2>{group==='networks'?'Add your first network':'No VPN mappings yet'}</h2>
         <p>{group==='networks'?'Start with a blank network or customize one of these examples.':'Link a Pritunl WireGuard IP to the VM that uses it.'}</p>
         {group==='networks' ? <div className="templates">{examples.filter(([cloud])=>cloudById.get(cloud)?.enabled).map(([cloud,name,cidr])=><button key={cloud} onClick={()=>open('networks',null,{cloud,name,cidr})}><Logo cloud={cloudById.get(cloud)}/><span>{cloudById.get(cloud).name}<code>{cidr}</code></span><ArrowRight/></button>)}</div> : <button className="primary" onClick={()=>open('mappings')}><Plus/>Add mapping</button>}
       </div>}
       {group==='networks' && <p className="footnote"><ShieldCheck/>RFC 1918 only · Each CIDR counts as one subnet. Usable IPs exclude reservations, not VM assignments.</p>}
       {group==='clouds' && <p className="footnote">Configurable profiles start with the first and last addresses reserved. Adjust these estimates to match your allocation pools.</p>}
+      </>}
     </main>
     </div>
+    {source && <FetchNetworks {...source} networks={data.networks} close={()=>setSource(null)} docs={()=>{
+      setDocs(source.cloud.id);setSource(null);window.scrollTo(0,0)
+    }} save={async additions=>{
+      await save({...data,networks:[...data.networks,...additions]},`Imported ${additions.length} network${additions.length===1?'':'s'}`)
+      setSource(null);switchTab('networks');window.scrollTo(0,0)
+    }}/>}
     {details && <NetworkDetails network={details} provider={cloudById.get(details.cloud)} notify={notify} close={()=>setDetails(null)} edit={()=>{setDetails(null);open('networks',details)}}/>}
     {editor && <Editor key={editor.group} {...{data,editor,save,switchTab}} close={()=>setEditor(null)}/>}
     <div className={toast?'toast':''} role="status">{toast}</div>

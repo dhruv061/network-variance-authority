@@ -11,7 +11,7 @@ WORKDIR /app
 ENV NODE_ENV=production PORT=4317
 RUN install -d -m 0700 -o node -g node /app/data
 COPY --from=build /app/dist/ ./dist/
-COPY src/inventory.mjs ./src/
+COPY src/*.mjs ./src/
 COPY server.mjs ./
 USER node
 EXPOSE 4317

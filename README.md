@@ -9,12 +9,13 @@
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
+  <a href="#import-existing-networks">Cloud imports</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#storage-and-backups">Backups</a> ·
   <a href="#development">Development</a>
 </p>
 
-NVA keeps your networks and VPN assignments in a local SQLite database. Add a subnet manually to check it against every saved range and see how many IPs are usable after provider reservations. NVA needs no cloud credentials and never scans or changes your infrastructure.
+NVA keeps your networks and VPN assignments in a local SQLite database. Add a subnet manually or fetch existing networks directly from a connected cloud account. Check each range against your inventory and see how many IPs are usable after provider reservations. NVA never provisions or changes cloud resources.
 
 ## Screenshots
 
@@ -127,6 +128,25 @@ Turn a provider **Off** to hide it from **Add network** without changing existin
 </picture>
 
 <p align="center"><a href="docs/images/providers.png">Full page · Light</a> &nbsp; / &nbsp; <a href="docs/images/providers-dark.png">Full page · Dark</a></p>
+
+## Import existing networks
+
+Open **Docs** above **Local workspace**, select a provider, and choose **Using Portal** or **Using CLI**. Each guide lists the access needed and where to find the subnet ranges. Never enter a password, API token, private key, or credentials file in NVA.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/docs-dark.png">
+  <img src="docs/images/docs.png" width="100%" alt="Azure connection guide with read-only permissions, CLI setup and direct network fetch">
+</picture>
+
+1. **Connect once:** Grant a dedicated read-only identity access in your provider’s portal. Sign in with the provider CLI on the machine running NVA. Confirm the account, region, subscription or project, then run `npm start` from that shell. The default Docker image does not include cloud CLIs or have access to host profiles. Use the Node.js setup for automatic fetch.
+2. **Fetch automatically:** Choose **Cloud providers → Fetch**. NVA checks the CLI and confirms access through a read-only list operation. AWS also checks permissions with DryRun. Green means the read succeeded, not that the profile has no other permissions. Red links to the selected provider’s setup guide. No files or copy-paste required.
+3. **Review before saving:** Check the names, CIDRs and usable counts. Existing ranges, overlaps and invalid entries are blocked. Select **Import** to save checked rows to **Networks**. This is a snapshot: subsequent fetches never overwrite or delete saved networks.
+
+<p align="center"><img src="docs/images/import.png" width="590" alt="Review two new subnets and one blocked overlap before saving"></p>
+
+Direct fetch supports Azure (`az`), Google Cloud (`gcloud`), AWS (`aws`), Oracle (`oci`), OVHcloud Public Cloud (`openstack`), DigitalOcean (`doctl`), Hetzner (`hcloud`), Vultr (`vultr-cli`), Linode (`linode-cli`), Alibaba (`aliyun`) and IBM Cloud (`ibmcloud`). Hostinger VPS and custom profiles do not have automatic connectors. Disabled providers must be enabled before fetching.
+
+NVA reads IPv4 subnet ranges, not individual VM addresses. Google Cloud uses primary ranges. When a provider exposes a single network pool, NVA uses its range. Empty Azure, AWS and Hetzner networks can be included as **unchecked estimates**; select them only if you intend to count the full block as one subnet. Use a smaller account scope if results exceed 5 MB per CLI call or 5,000 networks per review.
 
 ### How NVA counts addresses
 

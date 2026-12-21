@@ -5,7 +5,7 @@
 !server.mjs
 !src/
 !src/*.jsx
-!src/inventory.mjs
+!src/*.mjs
 !src/index.html
 !src/styles.css
 !src/nva.svg

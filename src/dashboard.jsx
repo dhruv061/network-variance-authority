@@ -1,5 +1,5 @@
 import React, {useEffect, useId, useRef, useState} from 'react'
-import {Boxes, Cloud, Database, Info, Menu, Moon, Network, PanelLeftClose, PanelLeftOpen, Server, Sun, Waypoints, X} from 'lucide-react'
+import {BookOpen, Boxes, Cloud, Database, Info, Menu, Moon, Network, PanelLeftClose, PanelLeftOpen, Server, Sun, Waypoints, X} from 'lucide-react'
 import {capacity, number} from './inventory.mjs'
 import {Diagram, Logo} from './art.jsx'
 
@@ -68,7 +68,7 @@ function Navigation({group, data, select}) {
 }
 
 function CloudFilters({group,data,selected,onSelect}) {
-  if (group==='clouds') return null
+  if (group==='clouds' || group==='docs') return null
   const networks = new Map(data.networks.map(network=>[network.id,network.cloud]))
   const counts = new Map()
   for (const row of data[group]) {
@@ -109,7 +109,10 @@ export function Sidebar({group,data,switchTab,selectedCloud,filterCloud}) {
     drawer.current.close()
     window.scrollTo(0,0)
   }}/>
-  const local = <div className="local" title="Local workspace"><Database/><span>Local workspace<small>Stored on this Mac</small></span></div>
+  const local = <div className="side-bottom">
+    <nav aria-label="Resources"><button aria-label="Docs" title="Docs" aria-current={group==='docs'?'page':undefined} onClick={()=>select('docs')}><BookOpen/><span>Docs</span></button></nav>
+    <div className="local" title="Local workspace"><Database/><span>Local workspace<small>Stored on this Mac</small></span></div>
+  </div>
   return <>
     <aside className={'sidebar'+(collapsed?' collapsed':'')}>
       <div className="side-head">{!collapsed && <Brand/>}<button className="icon toggle" aria-expanded={!collapsed} aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} onClick={toggle}>{collapsed?<PanelLeftOpen/>:<PanelLeftClose/>}</button></div>

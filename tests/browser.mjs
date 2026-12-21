@@ -1,6 +1,6 @@
 import {chromium} from 'playwright'
 import {spawn} from 'node:child_process'
-import {mkdtemp,rm} from 'node:fs/promises'
+import {mkdtemp,rm,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {once} from 'node:events'
@@ -10,7 +10,7 @@ const directory=await mkdtemp(join(tmpdir(),'nva-check-'))
 const errors=[]
 let browser, server
 async function boot(){
-  server=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'0',NETSPACE_DATA:directory},stdio:['ignore','pipe','inherit']})
+  server=spawn(process.execPath,['server.mjs'],{env:{PATH:directory,PORT:'0',NETSPACE_DATA:directory},stdio:['ignore','pipe','inherit']})
   const [output]=await once(server.stdout,'data')
   return output.toString().trim().split(' ').at(-1)
 }
@@ -89,6 +89,11 @@ try {
   await button('Cloud providers').click()
   const azureSwitch=page.getByRole('switch',{name:'Show Microsoft Azure in Add network'})
   await azureSwitch.click();await page.locator('[role=switch][aria-checked=false]').waitFor();await shot('providers')
+  const readCloud=(cloud,origin=url)=>fetch(url+'/api/clouds/fetch',{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify({cloud})})
+  assert.equal((await readCloud('azure')).status,400)
+  assert.equal((await readCloud('aws','https://example.org')).status,403)
+  assert.equal((await readCloud('constructor')).status,400)
+  assert.equal(await button('Fetch Microsoft Azure networks').count(),0)
   await page.getByLabel('Filter by visibility').selectOption('off')
   assert.equal(await page.locator('article').count(),1)
   await page.getByLabel('Filter by visibility').selectOption('enabled')
@@ -129,9 +134,49 @@ try {
   await button('View production-east').press('Enter');await dialog.getByText('Subnet CIDR').waitFor();await button('Close details').click()
   await button('Add network').click();await input('name').fill('mobile-test');await input('cidr').fill('10.60.0.0/24');await dialog.locator('.valid').waitFor();await fits();await save()
   await button('Edit mobile-test').waitFor()
+  await page.locator('.toast').waitFor({state:'hidden'})
   const download=page.waitForEvent('download');await button('Export inventory').click();assert.equal((await download).suggestedFilename(),'nva-inventory.json')
+  await button('Open sidebar').click();await button('Cloud providers').click()
+  await button('Fetch AWS networks').click()
+  await dialog.locator('.connection.invalid').waitFor();await fits();await shot('fetch-denied')
+  await button('Open connection docs').click()
+  assert.equal(await page.getByLabel('Provider guide').inputValue(),'aws')
+  await button('2. Using CLI').click();await page.getByText(/aws ec2 describe-subnets/).waitFor()
+  await fits();await shot('docs-mobile')
+  await page.setViewportSize({width:1360,height:850})
+  await page.getByLabel('Provider guide').selectOption('azure')
+  const subnets = [['import-east','10.91.0.0/24'],['nested','10.91.0.0/25'],['existing','10.20.0.0/24'],['outside','203.0.113.0/24']].map(([name,addressPrefix])=>({name,addressPrefix}))
+  await writeFile(join(directory,'az'),`#!/bin/sh
+case "$1 $2" in
+  'account show') exit 0;;
+  'network vnet') echo '${JSON.stringify([{name:'demo',subnets}])}';;
+  *) exit 1;;
+esac\n`,{mode:0o700})
+  async function verifyRead() {
+    const status=dialog.locator('.connection.valid,.connection.invalid')
+    await status.waitFor()
+    assert.ok(await dialog.locator('.connection.valid').count(),await dialog.innerText())
+  }
+  await button('Fetch networks').click();await verifyRead()
+  assert.equal(await dialog.locator('input:disabled').count(),3)
+  await shot('fetch-review')
+  await dialog.getByRole('checkbox').first().uncheck()
+  assert.equal(await dialog.getByRole('checkbox').nth(1).isEnabled(),true)
+  assert.equal(await dialog.getByRole('checkbox').nth(1).isChecked(),false)
+  await dialog.getByRole('checkbox').first().check()
+  await button('Import 1 network').click();await button('View demo / import-east').waitFor()
+  await page.reload();await button('View demo / import-east').click();await dialog.getByText('251',{exact:true}).waitFor();await button('Close details').click()
+  await button('Docs').click();await page.getByLabel('Provider guide').selectOption('azure');await button('Fetch networks').click()
+  await verifyRead()
+  assert.equal(await dialog.locator('textarea,input[type=file]').count(),0)
+  assert.equal(await button('Import 0 networks').isDisabled(),true)
+  await button('Fetch again').click();await verifyRead()
+  assert.equal(await dialog.locator('input:disabled').count(),4)
+  await button('Close import').click()
+  await page.getByLabel('Provider guide').selectOption('hostinger')
+  assert.equal(await button('Fetch networks').count(),0)
   assert.deepEqual(errors,[])
-  console.log('PASS: live validation, API rejection, provider logo, reservations, filters, CRUD, VPN, restart, export and mobile layouts')
+  console.log('PASS: validation, API rejection, provider controls, CRUD, VPN, restart, export, mobile, connection docs, fetch and import')
 } finally {
   if (browser) await browser.close()
   if (server && server.exitCode===null && !server.killed) await stop()

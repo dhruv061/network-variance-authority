@@ -37,7 +37,7 @@ validate(data)
 
 const directory = await mkdtemp(join(tmpdir(),'nva-docs-'))
 const server = spawn(process.execPath, ['server.mjs'], {
-  env:{...process.env, PORT:'0', NETSPACE_DATA:directory}, stdio:['ignore','pipe','inherit']
+  env:{PATH:directory, PORT:'0', NETSPACE_DATA:directory}, stdio:['ignore','pipe','inherit']
 })
 let browser
 try {
@@ -88,6 +88,21 @@ try {
     await capture(`${file}-dark`)
     await button('Switch to light mode').click()
   }
+  await button('Docs').click()
+  await button('2. Using CLI').click()
+  await capture('docs')
+  await button('Switch to dark mode').click()
+  await capture('docs-dark')
+  await button('Switch to light mode').click()
+  await page.route('**/api/clouds/fetch',route=>route.fulfill({json:{rows:[
+    {name:'production / app-north',cidr:'10.80.0.0/24'},
+    {name:'production / app-east',cidr:'10.20.0.0/24'},
+    {name:'production / data-north',cidr:'10.81.0.0/26'}
+  ]}}))
+  await button('Fetch networks').click()
+  await dialog.locator('.connection.valid').waitFor()
+  await capture('import',dialog)
+  await button('Close import').click()
   await button('Networks').click()
   await button('View app-east').click()
   await capture('details', dialog)
