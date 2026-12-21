@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="400" viewBox="0 0 1440 400" role="img" aria-labelledby="title desc">
-  <title id="title">NVA — Network Variance Authority</title>
+  <title id="title">Network Variance Authority (NVA)</title>
   <desc id="desc">An orange N-shaped network seal and ivory wordmark beside three copper server stacks connected by glowing paths.</desc>
   <defs>
     <clipPath id="frame"><rect width="1440" height="400" rx="22"/></clipPath>
@@ -93,7 +93,7 @@
     </g>
     <g font-family="Arial, Helvetica, sans-serif">
       <text x="75" y="263" font-size="37" font-weight="700" fill="#fff6e9">Network Variance Authority</text>
-      <text x="76" y="315" fill="#efbd8d" font-size="25" letter-spacing=".4">Every network. Every IP. One authority.</text>
+      <text x="76" y="315" fill="#efbd8d" font-size="25" letter-spacing=".4">Local Police of your cloud network</text>
     </g>
   </g>
 </svg>
