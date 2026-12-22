@@ -38,22 +38,24 @@ export function ipv4(text) {
 const privateBlocks = [['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16]]
 const isPrivate = (start, end = start) => privateBlocks.some(([base, bits]) => start >= ipv4(base) && end < ipv4(base) + 2 ** (32 - bits))
 
-export function range(cidr) {
+export function range(cidr, allowPublic = false) {
   const [ip, prefix, ...tail] = cidr.split('/')
   const start = ipv4(ip)
   if (start === null || tail.length || !/^(0|[1-9]|[12]\d|3[0-2])$/.test(prefix)) throw Error('Enter an IPv4 block such as 10.20.0.0/24.')
   const total = 2 ** (32 - Number(prefix))
   if (start % total) throw Error(`Host bits are set. Use ${address(start - start % total)}/${prefix}.`)
   const end = start + total - 1
-  if (!isPrivate(start, end)) throw Error('The entire range must be within 10/8, 172.16/12 or 192.168/16 (RFC 1918).')
+  if (!allowPublic && !isPrivate(start, end)) throw Error('The entire range must be within 10/8, 172.16/12 or 192.168/16 (RFC 1918).')
   return {start, end, total, prefix: Number(prefix)}
 }
 
 export function capacity(network, cloud) {
-  const block = range(network.cidr)
   if (!cloud) throw Error('Select a cloud provider.')
+  const isHostinger = cloud.id === 'hostinger'
+  const block = range(network.cidr, isHostinger)
   if (['azure','gcp'].includes(cloud.id) && block.prefix > 29) throw Error(`${cloud.name} needs a /29 or larger subnet.`)
   if (cloud.id==='aws' && (block.prefix < 16 || block.prefix > 28)) throw Error('AWS subnets need a prefix from /16 to /28.')
+  if (isHostinger && block.prefix === 32) return {...block, reserved: 0, usable: 1, low: block.start, high: block.start}
   const reserved = cloud.first + cloud.last
   if (block.total <= reserved) throw Error('Reservations leave no usable IPs. Choose a larger network.')
   return {...block, reserved, usable: block.total - reserved, low: block.start + cloud.first, high: block.end - cloud.last}
@@ -118,7 +120,7 @@ export function validate(data,previous) {
     if (mapping.dest === '') continue
     const dest = ipv4(mapping.dest)
     if (network && (dest === null || dest < network.low || dest > network.high)) throw Error(`${mapping.vm} needs an unreserved VM IP in ${address(network.low)} – ${address(network.high)}.`)
-    if (dest === null || !isPrivate(dest)) throw Error('Enter a private IPv4 address for the VM or leave it blank.')
+    if (dest === null || (!network && !isPrivate(dest))) throw Error('Enter a private IPv4 address for the VM or leave it blank.')
     if (destinations.has(dest)) throw Error('This VM address already has a mapping.')
     destinations.add(dest)
   }
