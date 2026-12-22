@@ -3,8 +3,10 @@ services:
     build: .
     environment:
       PORT: "${NVA_PORT:-4317}"
+      NVA_MODE: "${NVA_MODE:-local}"
+      NVA_ALLOWED_HOSTS: "${NVA_ALLOWED_HOSTS:-}"
     ports:
-      - "127.0.0.1:${NVA_PORT:-4317}:${NVA_PORT:-4317}"
+      - "${NVA_BIND:-127.0.0.1}:${NVA_PORT:-4317}:${NVA_PORT:-4317}"
     volumes:
       - nva-data:/app/data
     read_only: true

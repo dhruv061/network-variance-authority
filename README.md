@@ -72,7 +72,41 @@ Open **[http://127.0.0.1:4317](http://127.0.0.1:4317)** and click **Add network*
 | Use a custom port | `NVA_PORT=4318 docker compose up -d --build` |
 
 > [!IMPORTANT]
-> NVA is built for **one operator on a trusted machine** — it has no login screen. Keep it bound to `localhost`. Docker stores its SQLite database in its own `nva-data` volume and does not read a local Node.js `data/` folder.
+> NVA is built for **one operator on a trusted machine** — it has no login screen. By default (`NVA_MODE=local`), it only accepts `localhost` / `127.0.0.1` `Host` headers. If you expose it behind a reverse proxy (such as Nginx) on a domain, protect the proxy with authentication/VPN and configure `.env` from [`.env.example`](.env.example). Docker stores its SQLite database in its own `nva-data` volume and does not read a local Node.js `data/` folder.
+
+<details>
+<summary><strong>Local vs. public (Nginx / domain) configuration</strong></summary>
+
+Copy `.env.example` to `.env`:
+
+```sh
+cp .env.example .env
+```
+
+- **Local mode (`NVA_MODE=local`, default):** Only `127.0.0.1:<port>` and `localhost:<port>` `Host` headers and `http://` origins are accepted.
+- **Public / reverse-proxy mode (`NVA_MODE=public`):** Allows domain `Host` headers (restricted to `NVA_ALLOWED_HOSTS` if set, or any `Host` if empty) and both `http://` and `https://` same-host `Origin` headers for writes.
+
+Example `.env` for Nginx on `nva.example.com`:
+
+```env
+NVA_PORT=4317
+NVA_BIND=127.0.0.1
+NVA_MODE=public
+NVA_ALLOWED_HOSTS=nva.example.com
+```
+
+Example Nginx `location` block:
+
+```nginx
+location / {
+  proxy_pass http://127.0.0.1:4317;
+  proxy_set_header Host $http_host;
+}
+```
+
+Then rebuild and restart: `docker compose up -d --build`.
+
+</details>
 
 <details>
 <summary><strong>Option 2 — Node.js 24+ (required for direct cloud fetch)</strong></summary>

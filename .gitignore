@@ -5,3 +5,4 @@ nva-inventory*.json
 netspace*.json
 .ai-agents/checks/*.png
 .DS_Store
+.env
