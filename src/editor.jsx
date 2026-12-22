@@ -135,7 +135,7 @@ export function Editor({data, editor, close, save, switchTab, defaultServer = ''
                 </div>
                 {draft.tunnels.map((tunnel, index) => <div className="tunnel-row" key={index}>
                   <label>{index === 0 ? 'WireGuard private IP' : `WireGuard private IP ${index + 1}`}<input name={index === 0 ? 'source' : `source-${index + 1}`} value={tunnel.ip} maxLength={45} placeholder="10.77.0.2" autoComplete="off" spellCheck="false" onChange={event=>updateTunnel(index,'ip',event.target.value)}/></label>
-                  <label>Port<input name={`port-${index + 1}`} value={tunnel.port} maxLength={5} placeholder="443" autoComplete="off" spellCheck="false" onChange={event=>updateTunnel(index,'port',event.target.value)}/></label>
+                  <label>Port<input name={`port-${index + 1}`} value={tunnel.port} maxLength={45} placeholder="22,443" autoComplete="off" spellCheck="false" onChange={event=>updateTunnel(index,'port',event.target.value)}/></label>
                   <label>Description<input name={`desc-${index + 1}`} value={tunnel.desc} maxLength={60} placeholder="SSH / Admin" autoComplete="off" onChange={event=>updateTunnel(index,'desc',event.target.value)}/></label>
                   {draft.tunnels.length > 1 && <button type="button" className="icon remove-tunnel" aria-label={`Remove WireGuard IP ${index + 1}`} title="Remove" onClick={()=>removeTunnel(index)}><Trash2/></button>}
                 </div>)}
