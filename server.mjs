@@ -3,6 +3,7 @@ import { createServer } from 'node:http'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { empty, normalizeInventory, validate } from './src/inventory.mjs'
 import {readCloud} from './src/connector.mjs'
+import { accessConfig, isAllowedHost, isAllowedOrigin } from './src/access.mjs'
 
 process.umask(0o077)
 const directory = process.env.NETSPACE_DATA || './data'
@@ -13,6 +14,7 @@ database.prepare('INSERT OR IGNORE INTO inventory VALUES (1,0,?)').run(JSON.stri
 const read = database.prepare('SELECT revision,body FROM inventory WHERE id=1')
 const write = database.prepare('UPDATE inventory SET revision=revision+1, body=? WHERE id=1 AND revision=?')
 const types = {js:'text/javascript', css:'text/css', html:'text/html', svg:'image/svg+xml', woff2:'font/woff2',woff:'font/woff'}
+const access = accessConfig()
 const server = createServer(async (request,response) => {
   const port = server.address().port
   const host = request.headers.host
@@ -23,14 +25,14 @@ const server = createServer(async (request,response) => {
   response.setHeader('Cache-Control','no-store')
   response.setHeader('X-Content-Type-Options','nosniff')
   response.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
-  if (![`127.0.0.1:${port}`,`localhost:${port}`].includes(host)) return send(403,{error:'Local access only.'})
+  if (!isAllowedHost(host, port, access)) return send(403,{error:'Local access only.'})
   const discovery = request.url === '/api/clouds/fetch'
   if (request.url === '/api/inventory' || discovery) {
     if (!discovery && request.method === 'GET') {
       const {revision,body} = read.get()
       return send(200,{revision,data:normalizeInventory(JSON.parse(body))})
     }
-    if (request.method !== (discovery?'POST':'PUT') || request.headers.origin !== `http://${host}` || request.headers['content-type'] !== 'application/json') return send(403,{error:'Use the local app for this action.'})
+    if (request.method !== (discovery?'POST':'PUT') || !isAllowedOrigin(request.headers.origin, host, access) || request.headers['content-type'] !== 'application/json') return send(403,{error:'Use the local app for this action.'})
     try {
       const chunks = []
       let size = 0
