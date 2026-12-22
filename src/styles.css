@@ -144,8 +144,8 @@ form footer .danger{margin-right:auto}
 .tunnels-list{display:grid;gap:8px;width:100%;min-width:0}
 .tunnel-head,.tunnel-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-width:0}
 .tunnel-head{font-size:12px;font-weight:510;color:var(--muted)}
-.tunnel-entry{display:flex;flex-direction:column;gap:2px;min-width:0}
 .tunnel-cols{align-items:start}
+.tunnel-access{display:flex;flex-direction:column;gap:2px;min-width:0}
 .tunnel-ip{display:flex;align-items:center;gap:6px;min-width:0}
 .tunnel-ip code,.tunnel-ports,.tunnel-desc{overflow-wrap:anywhere;word-break:break-word;min-width:0}
 .tunnel-ports{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:var(--ink)}
