@@ -18,10 +18,10 @@ function Checks({block, problem, waiting, cloud}) {
   return <aside className={'checks '+(waiting ? '' : valid ? 'valid' : 'invalid')} aria-live="polite">
     <span key={String(valid)} className="signal"><Icon size={26}/></span>
     <h3>{waiting ? 'Network checks' : valid ? 'All checks passed' : 'Check this network'}</h3>
-    <p>{waiting ? 'Enter a name and CIDR to check private addressing and overlaps.' : problem || 'RFC 1918 private range · No overlaps'}</p>
+    <p>{waiting ? 'Enter a name and CIDR to check addressing and overlaps.' : problem || (cloud?.id === 'hostinger' ? 'Hostinger VPS · Public or private IP · No overlaps' : 'RFC 1918 private range · No overlaps')}</p>
     {block && <><dl>{[['Total IPs',block.total],['Reserved IPs',block.reserved],['Usable IPs',block.usable]].map(([label,count]) => <div key={label}><dt>{label}</dt><dd>{number(count)}</dd></div>)}</dl>
       <span>Usable range</span><code>{address(block.low)} – {address(block.high)}</code></>}
-    {cloud && <small>One subnet · First {cloud.first} and last {cloud.last} reserved.{!fixed(cloud.id) && ' Configurable estimate. Confirm your provider’s policy.'}</small>}
+    {cloud && <small>{cloud.id === 'hostinger' && block?.prefix === 32 ? 'Single VPS IP (/32) · 0 reserved.' : `One subnet · First ${cloud.first} and last ${cloud.last} reserved.${!fixed(cloud.id) ? ' Configurable estimate. Confirm your provider’s policy.' : ''}`}</small>}
   </aside>
 }
 

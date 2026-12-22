@@ -72,3 +72,12 @@ test('Standalone VPN mappings work without any network',()=>{
   assert.doesNotThrow(()=>change(empty,'mappings',{...mapping,network:''}))
   assert.throws(()=>change(empty,'mappings',{...mapping,network:'',dest:'8.8.8.8'}),/private/)
 })
+test('Hostinger VPS allows public /32 IPs and linked VPN mappings',()=>{
+  const hostinger = {id:'vps-1', name:'hostinger-vps', cloud:'hostinger', cidr:'189.72.186.248/32'}
+  const withVps = change(empty,'networks',hostinger)
+  const block = capacity(hostinger, empty.clouds[3])
+  assert.equal(block.usable, 1); assert.equal(block.reserved, 0)
+  assert.equal(address(block.low), '189.72.186.248')
+  assert.doesNotThrow(()=>change(withVps,'mappings',{...mapping,network:'vps-1',dest:'189.72.186.248'}))
+  assert.throws(()=>change(empty,'networks',{...hostinger,cloud:'ovh'}),/RFC 1918/)
+})
