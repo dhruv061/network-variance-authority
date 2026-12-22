@@ -145,8 +145,9 @@ function breakdown(data,group,cloudById) {
   if (group==='mappings') {
     const linked = data.mappings.filter(item=>item.network)
     const servers = new Set(data.mappings.map(item=>item.server)).size
+    const totalIPs = data.mappings.reduce((sum,item)=>sum+(item.tunnels?.length || 1),0)
     return {
-      icon: Server, label:'WireGuard IPs', count:data.mappings.length,
+      icon: Server, label:'WireGuard IPs', count:totalIPs,
       context:servers+' Pritunl server'+(servers===1?'':'s'),
       help:'Each mapping records a private WireGuard IP and its destination VM. These are inventory records, not live connection counts.',
       chart:'Network links', empty:'No mappings yet',

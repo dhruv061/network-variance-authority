@@ -4,7 +4,7 @@ import {address,capacity,change,empty,ipv4,range,normalizeInventory} from '../sr
 
 const azure = {id:'one', name:'east', cloud:'azure', cidr:'10.20.0.0/24'}
 const inventory = change(empty,'networks',azure)
-const mapping = {id:'first',network:'one',server:'Pritunl',vm:'db-01',source:'172.30.0.2',dest:'10.20.0.4'}
+const mapping = {id:'first',network:'one',server:'Pritunl',vm:'db-01',tunnels:[{ip:'172.30.0.2',port:'5432',desc:'Postgres'}],dest:'10.20.0.4'}
 
 test('Strict IPv4 and CIDR parsing with actionable alignment errors',()=>{
   for (const value of ['10.2.3.256','010.2.3.4','::1','10..2.3','1.2.3','1.2.3.-1']) assert.equal(ipv4(value),null)
@@ -33,7 +33,9 @@ test('Private unique WireGuard assignments, optional VM IP and reserved endpoint
   const mapped=change(inventory,'mappings',mapping)
   assert.doesNotThrow(()=>change(inventory,'mappings',{...mapping,dest:''}))
   assert.throws(()=>change(mapped,'mappings',{...mapping,id:'second',dest:''}),/already assigned/)
-  assert.throws(()=>change(inventory,'mappings',{...mapping,source:'1.1.1.1'}),/private/)
+  assert.throws(()=>change(inventory,'mappings',{...mapping,tunnels:[{ip:'1.1.1.1',port:'',desc:''}]}),/private/)
+  assert.doesNotThrow(()=>change(inventory,'mappings',{...mapping,tunnels:[{ip:'172.30.0.2',port:'443',desc:'HTTPS'},{ip:'172.30.0.3',port:'22',desc:'SSH'}]}))
+  assert.throws(()=>change(inventory,'mappings',{...mapping,tunnels:[{ip:'172.30.0.2',port:'70000',desc:''}]}),/Port/)
   for(const dest of ['10.20.0.3','10.20.0.255','10.21.0.4']) assert.throws(()=>change(inventory,'mappings',{...mapping,dest}),/unreserved/)
   assert.throws(()=>change(mapped,'networks',azure,true),/mapping/)
   assert.throws(()=>change(mapped,'networks',{...azure,cidr:'10.0.0.0/24'}),/unreserved/)
@@ -47,9 +49,11 @@ test('Provider validation',()=>{
 })
 test('Legacy inventories gain presets without overwriting custom clouds or keeping dates',()=>{
   const custom = {id:'myaws',name:'AWS',first:7,last:1,logo:'',enabled:false}
-  const result=normalizeInventory({clouds:[...empty.clouds.slice(0,4),custom],networks:[{...azure,date:'2026-01-01'}],mappings:[{...mapping,date:'2026-01-01'}]})
+  const legacyMapping = {id:'first',network:'one',server:'Pritunl',vm:'db-01',source:'172.30.0.2',dest:'10.20.0.4'}
+  const result=normalizeInventory({clouds:[...empty.clouds.slice(0,4),custom],networks:[{...azure,date:'2026-01-01'}],mappings:[{...legacyMapping,date:'2026-01-01'}]})
   assert.deepEqual(result.clouds.filter(item=>item.name==='AWS'),[custom])
-  assert.deepEqual(result.networks,[azure]);assert.deepEqual(result.mappings,[mapping])
+  assert.deepEqual(result.networks,[azure])
+  assert.deepEqual(result.mappings,[{id:'first',network:'one',server:'Pritunl',vm:'db-01',tunnels:[{ip:'172.30.0.2',port:'',desc:''}],dest:'10.20.0.4'}])
   assert.deepEqual(normalizeInventory(result),result)
   assert.ok(result.clouds.some(item=>item.id==='oracle' && item.enabled))
 })

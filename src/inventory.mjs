@@ -18,7 +18,14 @@ export function normalizeInventory(data) {
     if (!clouds.some(item=>item.id===preset.id) && !matches.some(name=>names.has(name))) clouds.push(preset)
   }
   const withoutDate = ({date,...record})=>record
-  return {clouds,networks:data.networks.map(withoutDate),mappings:data.mappings.map(withoutDate)}
+  const normalizeMapping = record => {
+    const {date, source, ...rest} = record
+    const tunnels = Array.isArray(rest.tunnels)
+      ? rest.tunnels.map(t => ({ip: String(t.ip || ''), port: String(t.port ?? ''), desc: String(t.desc || '')}))
+      : typeof source === 'string' ? [{ip: source, port: '', desc: ''}] : []
+    return {...rest, tunnels}
+  }
+  return {clouds,networks:data.networks.map(withoutDate),mappings:data.mappings.map(normalizeMapping)}
 }
 export const number = value => value.toLocaleString('en-US')
 export const address = value => [24,16,8,0].map(shift => (value >>> shift) & 255).join('.')
@@ -96,10 +103,16 @@ export function validate(data,previous) {
   for (const mapping of data.mappings) {
     requireText(mapping.server, 'a Pritunl server name')
     requireText(mapping.vm, 'a destination VM name')
-    const source = ipv4(mapping.source)
-    if (source === null || !isPrivate(source)) throw Error('Use an RFC 1918 private IPv4 address for the WireGuard source.')
-    if (sources.has(source)) throw Error('This WireGuard IP is already assigned to a VM.')
-    sources.add(source)
+    const tunnels = Array.isArray(mapping.tunnels) ? mapping.tunnels : typeof mapping.source === 'string' ? [{ip: mapping.source, port: '', desc: ''}] : []
+    if (!tunnels.length) throw Error('Add at least one WireGuard private IP.')
+    for (const tunnel of tunnels) {
+      const source = ipv4(String(tunnel.ip || ''))
+      if (source === null || !isPrivate(source)) throw Error('Use an RFC 1918 private IPv4 address for the WireGuard source.')
+      if (sources.has(source)) throw Error('This WireGuard IP is already assigned to a VM.')
+      sources.add(source)
+      const port = String(tunnel.port ?? '').trim()
+      if (port !== '' && (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535)) throw Error('Port must be a number between 1 and 65535.')
+    }
     const network = blocks.get(mapping.network)
     if (!network && mapping.network !== '') throw Error('A VPN mapping links to this network. Unlink it before removing the network.')
     if (mapping.dest === '') continue

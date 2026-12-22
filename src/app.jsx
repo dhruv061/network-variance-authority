@@ -108,7 +108,13 @@ function Records({rows,group,data,cloudById,open,notify,list,setDetails,togglePr
         <div className="numbers"><span><b>{number(block.usable)}</b> usable</span><span><b>{number(block.reserved)}</b> reserved</span></div>
         <div className="meta"><span>Usable range</span><code>{address(block.low)} – {address(block.high)}</code></div>
       </> : group==='mappings' ? <>
-        <div className="cidr"><small>WireGuard IP</small><code>{row.source}</code><CopyIP value={row.source} notify={notify}/></div>
+        <div className="cidr tunnels-list">
+          <small>WireGuard IP{row.tunnels.length > 1 ? 's' : ''}</small>
+          {row.tunnels.map((tunnel, index) => <div className="tunnel-entry" key={index}>
+            <span className="tunnel-ip"><code>{tunnel.ip}{tunnel.port ? `:${tunnel.port}` : ''}</code><CopyIP value={tunnel.ip} notify={notify}/></span>
+            {tunnel.desc && <span className="tunnel-desc">{tunnel.desc}</span>}
+          </div>)}
+        </div>
         <div className="path"><span><Server/>{row.server}</span><ArrowRight/><span><HardDrive/>{row.vm}</span></div>
         <div className="meta"><span>VM network IP</span><code>{row.dest || 'Not specified'}</code></div>
       </> : <>
@@ -123,7 +129,7 @@ function Records({rows,group,data,cloudById,open,notify,list,setDetails,togglePr
 }
 
 function Workspace({initial}) {
-  const [{data,revision},setInventory] = useState(initial)
+  const [{data,revision,defaults:serverDefaults},setInventory] = useState(initial)
   const [group,setGroup] = useState('networks')
   const [filters,setFilters] = useState(initialFilters)
   const [list,setList] = useState(localStorage.getItem('layout')==='list')
@@ -145,7 +151,7 @@ function Workspace({initial}) {
     const result = await fetch('/api/inventory',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,data:next})})
     const body = await result.json()
     if (!result.ok) throw Error(body.error)
-    setInventory({data:next,revision:body.revision})
+    setInventory(previous => ({...previous, data:next, revision:body.revision}))
     if (editor) switchTab(editor.group)
     notify(message)
   }
@@ -161,7 +167,8 @@ function Workspace({initial}) {
     if (filters.visibility && (item.enabled===false?'off':'enabled')!==filters.visibility) return false
     const network = networkById.get(item.network)
     const cloud = network?.cloud || item.cloud || 'unlinked'
-    const haystack = [item.name,item.cidr,item.server,item.source,item.vm,item.dest,network?.name,network?.cidr,cloudById.get(cloud)?.name].join(' ').toLowerCase()
+    const tunnelText = (item.tunnels || []).flatMap(t => [t.ip, t.port, t.desc])
+    const haystack = [item.name,item.cidr,item.server,item.source,...tunnelText,item.vm,item.dest,network?.name,network?.cidr,cloudById.get(cloud)?.name].join(' ').toLowerCase()
     return (!filters.cloud || filters.cloud===cloud) && haystack.includes(filters.query.trim().toLowerCase())
   }).sort((left,right)=>{
     if (filters.order==='size') return Number(left.cidr.split('/')[1])-Number(right.cidr.split('/')[1])
@@ -200,7 +207,7 @@ function Workspace({initial}) {
       setSource(null);switchTab('networks');window.scrollTo(0,0)
     }}/>}
     {details && <NetworkDetails network={details} provider={cloudById.get(details.cloud)} notify={notify} close={()=>setDetails(null)} edit={()=>{setDetails(null);open('networks',details)}}/>}
-    {editor && <Editor key={editor.group} {...{data,editor,save,switchTab}} close={()=>setEditor(null)}/>}
+    {editor && <Editor key={editor.group} {...{data,editor,save,switchTab}} defaultServer={serverDefaults?.pritunlServer || ''} close={()=>setEditor(null)}/>}
     <div className={toast?'toast':''} role="status">{toast}</div>
   </>
 }

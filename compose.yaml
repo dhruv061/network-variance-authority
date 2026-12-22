@@ -5,6 +5,7 @@ services:
       PORT: "${NVA_PORT:-4317}"
       NVA_MODE: "${NVA_MODE:-local}"
       NVA_ALLOWED_HOSTS: "${NVA_ALLOWED_HOSTS:-}"
+      NVA_PRITUNL_SERVER: "${NVA_PRITUNL_SERVER:-}"
     ports:
       - "${NVA_BIND:-127.0.0.1}:${NVA_PORT:-4317}:${NVA_PORT:-4317}"
     volumes:
