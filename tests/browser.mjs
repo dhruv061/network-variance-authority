@@ -111,7 +111,7 @@ try {
   await page.locator('.list-head').getByText('Subnet CIDR').waitFor()
   await button('View production-east').click();await button('Close details').click();await button('Grid view').click()
   await button('VPN mappings').click();await page.locator('.actions .primary').click()
-  await input('server').fill('pritunl-east');await input('source').fill('10.77.0.2');await input('vm').fill('web-01');await input('network').selectOption(data.networks[0].id);await input('dest').fill('10.20.0.1')
+  await input('server').fill('pritunl-east');await input('source').fill('10.77.0.2');await input('vm').fill('web-01');await dialog.locator('.network-trigger').click();await dialog.locator('.network-menu button').nth(1).click();await input('dest').fill('10.20.0.1')
   await dialog.locator('footer button.primary').click();await page.getByRole('alert').getByText(/unreserved/).or(page.getByText(/needs an unreserved/)).first().waitFor()
   await input('dest').fill('10.20.0.4');await save();await page.getByText('10.77.0.2').waitFor()
   await button('Cloud providers').click();await button('Add cloud').click();await input('name').fill('Home lab')
