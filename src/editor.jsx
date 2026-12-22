@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react'
-import {ArrowRight, Check, CircleAlert, Cloud, FileImage, ShieldCheck, Trash2, X} from 'lucide-react'
+import {ArrowRight, Check, CircleAlert, Cloud, FileImage, Plus, ShieldCheck, Trash2, X} from 'lucide-react'
 import {capacity, address, change, fixed, number, defaults} from './inventory.mjs'
 import {Logo} from './art.jsx'
 
@@ -49,12 +49,18 @@ function ProviderFields({draft, field, update, setError}) {
   </>
 }
 
-export function Editor({data, editor, close, save, switchTab}) {
+export function Editor({data, editor, close, save, switchTab, defaultServer = ''}) {
   const {group, row, seed} = editor
   const isNetwork = group === 'networks', isCloud = group === 'clouds'
   const dialog = useRef(null)
   const providers = data.clouds.filter(item=>item.enabled!==false || item.id===row?.cloud)
-  const [draft,setDraft] = useState(() => row || {id:crypto.randomUUID(), ...(isCloud ? {name:'',first:1,last:1,logo:'',enabled:true} : isNetwork ? {name:'',cloud:providers[0]?.id || '',cidr:''} : {server:'',source:'',vm:'',dest:'',network:''}), ...seed})
+  const initialMapping = () => {
+    if (!row) return {server:defaultServer,vm:'',network:'',dest:'',tunnels:[{ip:'',port:'',desc:''}]}
+    const {source, ...rest} = row
+    const tunnels = Array.isArray(rest.tunnels) && rest.tunnels.length ? rest.tunnels : [{ip:source || '',port:'',desc:''}]
+    return {...rest, tunnels}
+  }
+  const [draft,setDraft] = useState(() => isCloud ? (row || {id:crypto.randomUUID(),name:'',first:1,last:1,logo:'',enabled:true,...seed}) : isNetwork ? (row || {id:crypto.randomUUID(),name:'',cloud:providers[0]?.id || '',cidr:'',...seed}) : {...(row ? initialMapping() : {id:crypto.randomUUID(),...initialMapping()}),...seed})
   const [error,setError] = useState('')
   const [busy,setBusy] = useState(false)
   const [deleting,setDeleting] = useState(false)
@@ -74,7 +80,16 @@ export function Editor({data, editor, close, save, switchTab}) {
   function field(key,label,example,type='text',disabled=false) {
     return <label>{label}<input name={key} value={draft[key]} disabled={disabled} type={type} min={type==='number'?'0':undefined} maxLength={90} placeholder={example} autoComplete="off" spellCheck="false" onChange={event=>update(key,event.target.value)}/></label>
   }
-  const clean = Object.fromEntries(Object.entries(draft).map(([key,value])=>[key, typeof value==='string' ? value.trim() : value]))
+  function updateTunnel(index,key,value) {
+    setDraft(previous => ({...previous, tunnels: previous.tunnels.map((t,i) => i===index ? {...t, [key]:value} : t)})); setDirty(true); setError('')
+  }
+  function addTunnel() {
+    setDraft(previous => ({...previous, tunnels: [...previous.tunnels, {ip:'',port:'',desc:''}]})); setDirty(true); setError('')
+  }
+  function removeTunnel(index) {
+    setDraft(previous => ({...previous, tunnels: previous.tunnels.filter((_,i) => i!==index)})); setDirty(true); setError('')
+  }
+  const clean = Object.fromEntries(Object.entries(draft).map(([key,value])=>[key, typeof value==='string' ? value.trim() : key==='tunnels' ? value.map(t=>({ip:t.ip.trim(),port:String(t.port??'').trim(),desc:t.desc.trim()})) : value]))
   if (isCloud) for (const key of ['first','last']) clean[key] = clean[key] === '' ? NaN : Number(clean[key])
   const provider = data.clouds.find(item=>item.id===draft.cloud)
   const network = data.networks.find(item=>item.id===draft.network)
@@ -97,7 +112,7 @@ export function Editor({data, editor, close, save, switchTab}) {
     try { await save(updated,`${isCloud?'Cloud':isNetwork?'Network':'Mapping'} ${deleting?'deleted':row?'updated':'added'}`) }
     catch (failure) { setError(failure.message); setBusy(false) }
   }
-  return <dialog ref={dialog} onCancel={event=>{event.preventDefault(); cancel()}} aria-labelledby="edit-title" className={isNetwork && !deleting && !unavailable?'wide':''}>
+  return <dialog ref={dialog} onCancel={event=>{event.preventDefault(); cancel()}} aria-labelledby="edit-title" className={isNetwork && !deleting && !unavailable?'wide':!isNetwork && !isCloud && !deleting?'wide-mapping':''}>
     <form onSubmit={submit} noValidate>
       <header><h2 id="edit-title">{title}</h2><button type="button" className="icon" aria-label="Close" onClick={cancel}><X/></button></header>
       {unavailable ? <div className="prerequisite"><Cloud/><p>Turn on a cloud provider before adding a network.</p><button type="button" className="primary" onClick={()=>switchTab('clouds')}>Manage providers <ArrowRight/></button></div> : <>
@@ -109,10 +124,23 @@ export function Editor({data, editor, close, save, switchTab}) {
               {field('cidr','Subnet CIDR','10.20.0.0/24')}
               <small>Network address and prefix length, e.g. 192.168.1.0/25.</small>
             </> : isCloud ? <ProviderFields {...{draft,field,update,setError}}/> : <>
-              {field('server','Pritunl server','vpn-east')}
-              {field('source','WireGuard private IP','10.77.0.2')}
-              <small>The same tunnel IP is assigned on the destination VM.</small>
-              {field('vm','Destination VM','web-01')}
+              <div className="pair">
+                {field('server','Pritunl server','vpn-east')}
+                {field('vm','Destination VM','web-01')}
+              </div>
+              <div className="tunnels-group">
+                <div className="tunnels-head">
+                  <span>WireGuard private IPs</span>
+                  <button type="button" className="icon add-tunnel" aria-label="Add WireGuard IP" title="Add WireGuard private IP" onClick={addTunnel}><Plus/></button>
+                </div>
+                {draft.tunnels.map((tunnel, index) => <div className="tunnel-row" key={index}>
+                  <label>{index === 0 ? 'WireGuard private IP' : `WireGuard private IP ${index + 1}`}<input name={index === 0 ? 'source' : `source-${index + 1}`} value={tunnel.ip} maxLength={45} placeholder="10.77.0.2" autoComplete="off" spellCheck="false" onChange={event=>updateTunnel(index,'ip',event.target.value)}/></label>
+                  <label>Port<input name={`port-${index + 1}`} value={tunnel.port} maxLength={5} placeholder="443" autoComplete="off" spellCheck="false" onChange={event=>updateTunnel(index,'port',event.target.value)}/></label>
+                  <label>Description<input name={`desc-${index + 1}`} value={tunnel.desc} maxLength={60} placeholder="SSH / Admin" autoComplete="off" onChange={event=>updateTunnel(index,'desc',event.target.value)}/></label>
+                  {draft.tunnels.length > 1 && <button type="button" className="icon remove-tunnel" aria-label={`Remove WireGuard IP ${index + 1}`} title="Remove" onClick={()=>removeTunnel(index)}><Trash2/></button>}
+                </div>)}
+                <small>The same tunnel IP is assigned on the destination VM. Port and description are optional.</small>
+              </div>
               {data.networks.length > 0 && <label>Destination network (optional)<select name="network" value={draft.network} onChange={event=>update('network',event.target.value)}><option value="">No linked network</option>{data.networks.map(item=><option key={item.id} value={item.id}>{item.name} · {item.cidr}</option>)}</select></label>}
               {field('dest','VM network IP (optional)',target ? address(target.low) : '10.20.0.4')}
               {target && <small>Usable: {address(target.low)} – {address(target.high)}</small>}

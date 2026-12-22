@@ -30,7 +30,8 @@ const server = createServer(async (request,response) => {
   if (request.url === '/api/inventory' || discovery) {
     if (!discovery && request.method === 'GET') {
       const {revision,body} = read.get()
-      return send(200,{revision,data:normalizeInventory(JSON.parse(body))})
+      const defaults = {pritunlServer:(process.env.NVA_PRITUNL_SERVER || '').trim()}
+      return send(200,{revision,data:normalizeInventory(JSON.parse(body)),defaults})
     }
     if (request.method !== (discovery?'POST':'PUT') || !isAllowedOrigin(request.headers.origin, host, access) || request.headers['content-type'] !== 'application/json') return send(403,{error:'Use the local app for this action.'})
     try {
