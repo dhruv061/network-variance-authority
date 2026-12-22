@@ -24,7 +24,8 @@ svg.lucide{width:17px;height:17px;flex:none;stroke-width:1.85}
 .skip{position:absolute;top:-100px;background:var(--surface,white);padding:12px;z-index:5}
 .skip:focus{top:0}
 .heading,.brand,.local,.actions,.toolbar,.views,.identity,.cidr,.numbers,.meta,.path,.meta span,.path span,.footnote,.results,.upload{display:flex;align-items:center}
-.brand{gap:8px;margin-left:4px;font-size:25px;font-weight:850;letter-spacing:.025em;line-height:1}
+.brand{gap:8px;margin-left:4px;font-size:25px;font-weight:850;letter-spacing:.025em;line-height:1;border:none;background:none;padding:0;min-height:0;text-align:left;justify-content:flex-start}
+.brand:hover{background:none;opacity:.85}
 .brand small{display:block;font-size:10px;line-height:1.3;letter-spacing:-.01em;font-weight:560;margin-top:2px;white-space:nowrap}
 .empty-icon,.signal,.logo{display:grid;place-items:center;flex:none}
 .page-title,form header,form footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
@@ -69,7 +70,7 @@ article{--gutter:18px;padding:var(--gutter) var(--gutter) 0;position:relative;di
 .edit{position:absolute;right:12px;top:14px}
 .edit svg,.meta svg,.copy svg,.footnote svg{width:15px;height:15px}
 .cidr{margin:15px 0 6px;flex-wrap:wrap}
-code,input[name=cidr],input[name^=source],input[name=dest],input[name^=port-]{font-family:'IBM Plex Mono',monospace;font-weight:500}
+code,input[name=cidr],input[name^=source],input[name=dest],textarea[name^=port-]{font-family:'IBM Plex Mono',monospace;font-weight:500}
 .cidr code{font-size:16px;letter-spacing:-.025em}
 .badge{margin-left:auto;font-size:11px;background:#e8f8f1;color:var(--green);font-weight:600;gap:3px;border-radius:6px;padding:4px 7px}
 .badge svg{width:14px;height:14px;stroke-width:2.3}
@@ -135,12 +136,19 @@ form footer .danger{margin-right:auto}
 .tunnels-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:560;color:var(--ink)}
 .tunnels-head .add-tunnel{width:30px;height:30px;border:1px solid var(--line);border-radius:7px;background:var(--subtle);color:var(--ink)}
 .tunnels-head .add-tunnel:hover{border-color:var(--accent);color:var(--accent)}
-.tunnel-row{display:grid;grid-template-columns:minmax(130px,1.2fr) minmax(95px,0.7fr) minmax(110px,1fr) auto;gap:8px;align-items:end}
-.tunnel-row .remove-tunnel{width:34px;height:43px;color:var(--muted)}
+.tunnel-row{display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(135px,1fr) minmax(100px,0.9fr) auto;gap:8px;align-items:start}
+.tunnel-row textarea[name^=port-]{width:100%;min-height:43px;padding:10px 13px;font-size:14px;line-height:1.4;border:1px solid var(--line);border-radius:9px;background:var(--surface,white);color:inherit;resize:none;overflow:hidden;overflow-wrap:anywhere;field-sizing:content}
+.tunnel-row textarea[name^=port-]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.tunnel-row .remove-tunnel{width:34px;height:43px;margin-top:24px;color:var(--muted)}
 .tunnel-row .remove-tunnel:hover{color:var(--red)}
-.tunnels-list{display:grid;gap:4px}
-.tunnel-entry{display:flex;flex-direction:column;gap:2px}
-.tunnel-ip{display:flex;align-items:center;gap:6px}
+.tunnels-list{display:grid;gap:8px;width:100%;min-width:0}
+.tunnel-head,.tunnel-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-width:0}
+.tunnel-head{font-size:12px;font-weight:510;color:var(--muted)}
+.tunnel-entry{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tunnel-cols{align-items:start}
+.tunnel-ip{display:flex;align-items:center;gap:6px;min-width:0}
+.tunnel-ip code,.tunnel-ports,.tunnel-desc{overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.tunnel-ports{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:var(--ink)}
 .tunnel-desc{font-size:12px;color:var(--muted)}
 @media (max-width:600px){.wide-mapping .pair,.tunnel-row{grid-template-columns:1fr}.tunnel-row .remove-tunnel{justify-self:start;height:32px}}
 .fields{display:flex;flex-direction:column;gap:17px;min-width:0}
@@ -148,8 +156,21 @@ label{display:flex;flex-direction:column;gap:7px;font-weight:560;font-size:13px;
 label input,label select{width:100%;font-size:14px;font-weight:430;height:43px}
 label input:disabled{background:#f6f4ef}
 .cloud-select select{padding-left:47px}
-.cloud-select .logo{width:26px;height:26px;border-radius:6px;font-size:12px;left:10px}
-.cloud-select .logo svg{width:21px}
+.cloud-select .logo,.network-select .logo{width:26px;height:26px;border-radius:6px;font-size:12px;left:10px}
+.cloud-select .logo svg,.network-select .logo svg{width:21px}
+.network-select{position:relative}
+.network-trigger{width:100%;height:43px;padding:0 12px;justify-content:flex-start;gap:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:430;text-align:left}
+.network-trigger .logo,.network-menu .logo{position:static;transform:none;flex-shrink:0}
+.network-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.network-trigger .chevron{color:var(--muted);flex-shrink:0}
+.network-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;max-height:240px;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 12px 30px #1a140e24;display:grid;gap:3px}
+.network-search{width:100%;min-height:36px;height:36px;padding:0 10px;font-size:13px;border:1px solid var(--line);border-radius:7px;background:var(--subtle);margin-bottom:2px}
+.network-empty{padding:8px 10px;font-size:12px;color:var(--muted)}
+.network-menu button{width:100%;min-height:0;border:none;padding:8px 10px;justify-content:flex-start;gap:10px;border-radius:7px;background:transparent;color:var(--ink);text-align:left}
+.network-menu button:hover,.network-menu button[aria-selected=true]{background:var(--subtle)}
+.network-option-text{display:flex;flex-direction:column;gap:2px;line-height:1.3;min-width:0}
+.network-option-text b{font-size:13px;font-weight:560;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fields .network-option-text small,.network-option-text small{margin-top:0;font-size:11.5px;line-height:1.3;color:var(--muted)}
 .checks{background:#faf8f4;color:var(--muted);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:19px;border-radius:12px;border:1px solid #e8e0d5;min-width:0;font-size:13px}
 .signal{width:47px;height:47px;background:#ffead7;border-radius:50%;color:var(--accent);margin-bottom:12px}
 .signal svg{width:25px;height:25px}

@@ -109,9 +109,12 @@ function Records({rows,group,data,cloudById,open,notify,list,setDetails,togglePr
         <div className="meta"><span>Usable range</span><code>{address(block.low)} – {address(block.high)}</code></div>
       </> : group==='mappings' ? <>
         <div className="cidr tunnels-list">
-          <small>WireGuard IP{row.tunnels.length > 1 ? 's' : ''}</small>
+          <div className="tunnel-head"><span>WireGuard IP{row.tunnels.length > 1 ? 's' : ''}</span><span>Port access</span></div>
           {row.tunnels.map((tunnel, index) => <div className="tunnel-entry" key={index}>
-            <span className="tunnel-ip"><code>{tunnel.ip}{tunnel.port ? `:${tunnel.port}` : ''}</code><CopyIP value={tunnel.ip} notify={notify}/></span>
+            <div className="tunnel-cols">
+              <span className="tunnel-ip"><code>{tunnel.ip}</code><CopyIP value={tunnel.ip} notify={notify}/></span>
+              <span className="tunnel-ports">{tunnel.port || '—'}</span>
+            </div>
             {tunnel.desc && <span className="tunnel-desc">{tunnel.desc}</span>}
           </div>)}
         </div>

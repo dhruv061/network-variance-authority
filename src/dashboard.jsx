@@ -52,11 +52,11 @@ export function Help({label, children}) {
   </>
 }
 
-function Brand() {
-  return <div className="brand">
+function Brand({onHome}) {
+  return <button type="button" className="brand" onClick={onHome} aria-label="NVA home — Networks">
     <img src="/nva.svg" width="38" height="38" alt=""/>
     <div>NVA<small>Network Variance Authority</small></div>
-  </div>
+  </button>
 }
 
 function Navigation({group, data, select}) {
@@ -115,12 +115,12 @@ export function Sidebar({group,data,switchTab,selectedCloud,filterCloud}) {
   </div>
   return <>
     <aside className={'sidebar'+(collapsed?' collapsed':'')}>
-      <div className="side-head">{!collapsed && <Brand/>}<button className="icon toggle" aria-expanded={!collapsed} aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} onClick={toggle}>{collapsed?<PanelLeftOpen/>:<PanelLeftClose/>}</button></div>
+      <div className="side-head">{!collapsed && <Brand onHome={()=>select('networks')}/>}<button className="icon toggle" aria-expanded={!collapsed} aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} onClick={toggle}>{collapsed?<PanelLeftOpen/>:<PanelLeftClose/>}</button></div>
       {links}{!collapsed && shortcuts}{local}
     </aside>
-    <header className="mobile-head"><button className="icon" aria-label="Open sidebar" aria-haspopup="dialog" onClick={()=>drawer.current.showModal()}><Menu/></button><Brand/></header>
+    <header className="mobile-head"><button className="icon" aria-label="Open sidebar" aria-haspopup="dialog" onClick={()=>drawer.current.showModal()}><Menu/></button><Brand onHome={()=>select('networks')}/></header>
     <dialog className="drawer" aria-label="Navigation" ref={drawer} onClick={event=>{if(event.clientX>event.currentTarget.getBoundingClientRect().right) drawer.current.close()}}>
-      <div className="side-head"><Brand/><button className="icon" aria-label="Close sidebar" onClick={()=>drawer.current.close()}><X/></button></div>
+      <div className="side-head"><Brand onHome={()=>select('networks')}/><button className="icon" aria-label="Close sidebar" onClick={()=>drawer.current.close()}><X/></button></div>
       {links}{shortcuts}{local}
     </dialog>
   </>
