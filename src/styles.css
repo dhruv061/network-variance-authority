@@ -135,7 +135,7 @@ form footer .danger{margin-right:auto}
 .tunnels-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:560;color:var(--ink)}
 .tunnels-head .add-tunnel{width:30px;height:30px;border:1px solid var(--line);border-radius:7px;background:var(--subtle);color:var(--ink)}
 .tunnels-head .add-tunnel:hover{border-color:var(--accent);color:var(--accent)}
-.tunnel-row{display:grid;grid-template-columns:minmax(130px,1.2fr) 78px minmax(110px,1fr) auto;gap:8px;align-items:end}
+.tunnel-row{display:grid;grid-template-columns:minmax(130px,1.2fr) minmax(95px,0.7fr) minmax(110px,1fr) auto;gap:8px;align-items:end}
 .tunnel-row .remove-tunnel{width:34px;height:43px;color:var(--muted)}
 .tunnel-row .remove-tunnel:hover{color:var(--red)}
 .tunnels-list{display:grid;gap:4px}

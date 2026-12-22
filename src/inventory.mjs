@@ -64,6 +64,14 @@ export function capacity(network, cloud) {
 function requireText(value, label) {
   if (typeof value !== 'string' || !value.trim() || value.trim() !== value || value.length > 90) throw Error(`Enter ${label} (1–90 characters).`)
 }
+const validPort = value => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 65535
+const validPorts = text => text.split(',').every(part => {
+  const item = part.trim()
+  if (!item) return false
+  const [start, end, ...rest] = item.split('-').map(s => s.trim())
+  if (rest.length) return false
+  return end === undefined ? validPort(start) : validPort(start) && validPort(end) && Number(start) <= Number(end)
+})
 
 export function validate(data,previous) {
   const ids = new Set()
@@ -113,7 +121,7 @@ export function validate(data,previous) {
       if (sources.has(source)) throw Error('This WireGuard IP is already assigned to a VM.')
       sources.add(source)
       const port = String(tunnel.port ?? '').trim()
-      if (port !== '' && (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535)) throw Error('Port must be a number between 1 and 65535.')
+      if (port !== '' && !validPorts(port)) throw Error('Port must be 1–65535, a range (8000-8010), or comma-separated (22,443).')
     }
     const network = blocks.get(mapping.network)
     if (!network && mapping.network !== '') throw Error('A VPN mapping links to this network. Unlink it before removing the network.')
